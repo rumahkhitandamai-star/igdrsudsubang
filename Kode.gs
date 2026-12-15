@@ -214,7 +214,7 @@ function ensureUsersSheetStructure(sheet) {
     }
 
     // 3. Normalisasi idempoten kolom OTORISASI berdasarkan Role:
-    // - Admin: wajib memiliki Inventaris (default: Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris)
+    // - Admin: jika kosong diberi defaultAdminAuth (termasuk Inventaris); jika sudah diatur Super Admin, pertahankan
     // - Visitor / User: HANYA 6 menu klinis (Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri), tanpa Inventaris & Users
     const allHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0].map(h => (h || '').toString().trim().toUpperCase());
     const idxOto = allHeaders.indexOf('OTORISASI');
@@ -244,11 +244,9 @@ function ensureUsersSheetStructure(sheet) {
             sheet.getRange(r + 2, idxOto + 1).setValue(defaultVisitorAuth);
           }
         } else {
-          // Akun Admin: pastikan memiliki Inventaris dan jika kosong diberi defaultAdminAuth
+          // Akun Admin: jika kolom OTORISASI kosong beri defaultAdminAuth; hormati konfigurasi yang sudah disimpan Super Admin
           if (!curOto) {
             sheet.getRange(r + 2, idxOto + 1).setValue(defaultAdminAuth);
-          } else if (curOto.toLowerCase().indexOf('inventaris') === -1) {
-            sheet.getRange(r + 2, idxOto + 1).setValue(curOto + ',Inventaris');
           }
         }
       }
@@ -1275,8 +1273,10 @@ function replacePlaceholderInContainer_(container, pattern, rawVal) {
   let maxLoop = 50; // Guard terhadap perulangan tak terbatas
   while (found && maxLoop-- > 0) {
     const textElement = found.getElement().asText();
-    const startOffset = found.getStartOffset();
-    const endOffset = found.getEndOffsetInclusive();
+    const elemText = textElement.getText();
+    const isPartial = (typeof found.isPartial === 'function') ? found.isPartial() : (found.getStartOffset() >= 0);
+    const startOffset = isPartial ? found.getStartOffset() : 0;
+    const endOffset = isPartial ? found.getEndOffsetInclusive() : Math.max(0, elemText.length - 1);
     const parent = textElement.getParent();
 
     if (parent && parent.getType() === DocumentApp.ElementType.PARAGRAPH) {
@@ -1284,9 +1284,25 @@ function replacePlaceholderInContainer_(container, pattern, rawVal) {
       const parentContainer = para.getParent();
       const childIdx = parentContainer.getChildIndex(para);
 
+      // Hitung offset absolut terhadap para.getText() jika paragraf memiliki beberapa child Text run
+      let absStart = startOffset;
+      let absEnd = endOffset;
+      try {
+        const textChildIdx = para.getChildIndex(textElement);
+        let precedingLen = 0;
+        for (let c = 0; c < textChildIdx; c++) {
+          const ch = para.getChild(c);
+          if (ch.getType() === DocumentApp.ElementType.TEXT) {
+            precedingLen += ch.asText().getText().length;
+          }
+        }
+        absStart = precedingLen + startOffset;
+        absEnd = precedingLen + endOffset;
+      } catch (offsetErr) {}
+
       const fullText = para.getText();
-      const prefix = fullText.substring(0, startOffset);
-      const suffix = fullText.substring(endOffset + 1);
+      const prefix = fullText.substring(0, absStart);
+      const suffix = fullText.substring(absEnd + 1);
 
       let firstLine = lines[0];
       // Jika prefix diakhiri kata 'KASUS' dan firstLine diawali 'KASUS', hapus dari firstLine agar tidak ganda
@@ -1324,12 +1340,15 @@ function replacePlaceholderInContainer_(container, pattern, rawVal) {
       }
     } else {
       try {
-        textElement.deleteText(startOffset, endOffset);
+        if (elemText.length > 0 && endOffset >= startOffset) {
+          textElement.deleteText(startOffset, endOffset);
+        }
         textElement.insertText(startOffset, lines.join(', '));
       } catch (err) {}
     }
 
-    found = container.findText(pattern, found);
+    // Cari ulang dari awal karena para.setText/deleteText dapat membatalkan RangeElement lama
+    found = container.findText(pattern);
   }
 }
 
