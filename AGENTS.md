@@ -32,7 +32,7 @@ igd_rsudsubang/
    - Backend menggunakan `getDisplayValues()` (bukan `getValues()`) untuk mengamankan serialisasi tanggal.
    - Data diterima frontend sebagai array-of-arrays (`string[][]`) dengan baris indeks `0` sebagai header kolom.
 3. **Nama Sheet Database**:
-   - `USERS`, `KUNJUNGAN`, `LIFE SAVING`, `KLB`, `RETENSI`, `IDUL FITRI`, `INVENTARIS ALAT KESEHATAN`, `INVENTARIS ALAT TENUN`, `INVENTARIS ALAT RUMAH TANGGA`.
+   - `USERS`, `KUNJUNGAN`, `LIFE SAVING`, `KLB`, `RETENSI`, `IDUL FITRI`, `INVENTARIS ALAT KESEHATAN`, `INVENTARIS ALAT TENUN`, `INVENTARIS ALAT RUMAH TANGGA`, `RESPON TIME`.
 4. **Mode Pratinjau Lokal & Mock Engine**:
    - `Index.html` dilengkapi polyfill Mock Engine otomatis: jika dibuka di luar Apps Script (misalnya langsung di browser lokal atau Playwright), objek `google.script.run` disimulasikan secara transparan menggunakan data persisten di `localStorage`.
    - Kredensial lokal: `admin` / `admin123` (Super Admin).
@@ -71,12 +71,13 @@ igd_rsudsubang/
 
 5. **Otorisasi Menu & Pembatasan Peran**:
    - **Default Hak Akses per Peran:**
-     - **Super Admin:** Hak Akses Penuh untuk seluruh menu aplikasi (termasuk Users, Inventaris, dan Setting).
-     - **Admin:** Semua menu kecuali Users dan Setting (default: `Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Inventaris`) dengan Hak Akses Penuh (Tambah, Edit, Hapus, Export).
-     - **User / Visitor:** Semua menu kecuali Inventaris, Users, dan Setting (default: `Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri`) dengan Hak Akses Penuh (Tambah, Edit, Hapus, Export).
+     - **Super Admin:** Hak Akses Penuh untuk seluruh menu aplikasi (termasuk Users, Inventaris, Respon Time, dan Setting).
+     - **Admin:** Semua menu kecuali Users dan Setting (default: `Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Inventaris, Respon Time`) dengan Hak Akses Penuh (Tambah, Edit, Hapus, Export).
+     - **User / Visitor:** Semua menu kecuali Inventaris, Users, dan Setting (default: `Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Respon Time`) dengan Hak Akses Penuh (Tambah, Edit, Hapus, Export).
    - **Menu Setting (Slideshow, Running Text, & Backup Database):** Khusus Super Admin mutlak. Disembunyikan total untuk Admin dan Visitor pada sidebar dan navigasi; backend `uploadSlideshowPhoto`, `deleteSlideshowPhoto`, `backupDatabase`, dan `listDatabaseBackups` serta penyimpanan client Running Text memblokir non-Super Admin. Submenu Backup Database menyalin seluruh database ke Google Drive folder `1Y7HY4BO5NtEdJ7Y8ds68WJwoeffECKqR` dengan format `YYYY-MM-DD_Backup Database IGD`.
    - **Menu Inventaris (3 Submenu Alat & Download):** Dapat diakses oleh Super Admin dan Admin yang memiliki kunci otorisasi `Inventaris` pada kolom OTORISASI (aktif default untuk Admin, disembunyikan untuk Visitor). Operasi tulis `saveData`/`deleteData` pada sheet `INVENTARIS *` di backend `Kode.gs` memvalidasi keberadaan kunci `Inventaris` untuk pengguna Admin.
-   - **Konfigurasi Menu Users:** Checkbox otorisasi pada form pengguna mencakup seluruh modul: `Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Users, Inventaris`. Tombol *Reset Bawaan* dan perubahan dropdown role otomatis menerapkan default otorisasi sesuai peran yang dipilih.
+   - **Menu Respon Time (Di bawah Menu Inventaris):** Mencatat `TANGGAL`, `JAM DATANG`, `JAM DITERIMA PERAWAT/POS/SATPAM`, `JAM DIPERIKSA DOKTER TRIAGE`, `JAM DIPERIKSA DOKTER IGD` (format presisi detik `HH:MM:SS`), serta 3 kolom durasi otomatis dari Jam Datang berformat `XX Menit YY Detik` (contoh: `02 Menit 04 Detik`) yaitu `RESPON PERAWAT/POS/SATPAM`, `RESPON DOKTER TRIAGE`, `RESPON DOKTER IGD`. Sheet `RESPON TIME` dibuat otomatis via `ensureResponTimeSheet()`.
+   - **Konfigurasi Menu Users:** Checkbox otorisasi pada form pengguna mencakup seluruh modul: `Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Inventaris, Respon Time, Users`. Tombol *Reset Bawaan* dan perubahan dropdown role otomatis menerapkan default otorisasi sesuai peran yang dipilih.
 
 ## Protokol Modifikasi Kode
 1. **Single File Integrity**: Seluruh markup HTML, CSS, JavaScript, dan logika klien WAJIB tetap berada utuh di dalam `Index.html`. Jangan memecah ke file terpisah.

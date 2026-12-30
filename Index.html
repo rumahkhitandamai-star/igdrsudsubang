@@ -909,6 +909,7 @@
           <div class="submenu-item" role="button" tabindex="0" onclick="navigate('Inventaris Alat Rumah Tangga')">🏠 Alat Rumah Tangga</div>
           <div class="submenu-item" role="button" tabindex="0" onclick="navigate('Download Inventaris')">📥 Download Inventaris</div>
         </div>
+        <div class="menu-item" role="button" tabindex="0" onclick="navigate('Respon Time')">⏱️ Respon Time</div>
         <div class="menu-item" role="button" tabindex="0" onclick="navigate('Users')">👥 Users</div>
         <div class="menu-item has-sub" id="menu-setting" role="button" tabindex="0" aria-expanded="false" onclick="toggleSubmenu('setting')">
           <span>⚙️ Setting</span><span class="caret">&#9662;</span>
@@ -943,6 +944,7 @@
               <button class="btn-export" id="btn-export-retensi" onclick="exportRetensiToExcel()">💾 Export Excel</button>
               <button class="btn-export" id="btn-export-idulfitri" onclick="exportIdulFitriToExcel()">💾 Export Excel</button>
               <button class="btn-export" id="btn-export-inventaris" onclick="exportInventarisToExcel()">💾 Export Excel</button>
+              <button class="btn-export" id="btn-export-respontime" onclick="exportResponTimeToExcel()">💾 Export Excel</button>
               <button class="btn-action" id="btn-tambah-data" onclick="openModal()">+ Tambah Data</button>
             </div>
           </div>
@@ -1109,6 +1111,14 @@
               <div class="summary-card"><h4>Jenis Kelamin</h4><div id="idulfitri-jk-content"></div></div>
               <div class="summary-card"><h4>Keadaan Umum</h4><div id="idulfitri-ku-content"></div></div>
               <div class="summary-card"><h4>Keterangan</h4><div id="idulfitri-ket-content"></div></div>
+           </div>
+
+           <!-- Card Grid Respon Time -->
+           <div id="respontime-summary-cards" style="display: none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 15px;">
+              <div class="summary-card"><h4>⏱️ Perawat / POS / Satpam</h4><div id="respontime-perawat-content"></div></div>
+              <div class="summary-card"><h4>🩺 Dokter Triage</h4><div id="respontime-triage-content"></div></div>
+              <div class="summary-card"><h4>👨‍⚕️ Dokter IGD</h4><div id="respontime-dokter-content"></div></div>
+              <div class="summary-card" style="border-left-color: #00796b;"><h4>🎯 Target Inputan Bulanan</h4><div id="respontime-target-content"></div></div>
            </div>
 
           <div class="table-container">
@@ -1627,9 +1637,9 @@
         const INITIAL_MOCK_SHEETS = {
           'USERS': [
             ['NO', 'ID', 'NAMA', 'PASSWORD', 'HAK AKSES', 'Email', 'OTORISASI'],
-            ['1', 'USR001', 'admin', 'admin123', 'Super Admin', 'admin@rsudsubang.go.id', 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris'],
-            ['2', 'USR002', 'petugas', 'igd123', 'Admin', 'petugas@rsudsubang.go.id', 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris'],
-            ['3', 'USR003', 'dokter', 'dokter123', 'Admin', 'dokter@rsudsubang.go.id', 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris']
+            ['1', 'USR001', 'admin', 'admin123', 'Super Admin', 'admin@rsudsubang.go.id', 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris,Respon Time'],
+            ['2', 'USR002', 'petugas', 'igd123', 'Admin', 'petugas@rsudsubang.go.id', 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris,Respon Time'],
+            ['3', 'USR003', 'dokter', 'dokter123', 'Admin', 'dokter@rsudsubang.go.id', 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris,Respon Time']
           ],
           'KUNJUNGAN': [
             KUNJUNGAN_HEADERS,
@@ -1678,6 +1688,12 @@
             ['NO', 'ID', 'NAMA BARANG', 'MERK / MODEL/TYPE', 'TAHUN PEROLEHAN', 'NO / KODE BARANG', 'HARGA BELI / PEROLEHAN', 'KONDISI BAIK', 'KONDISI RUSAK BERAT', 'JUMLAH BARANG / REGISTER', 'KETERANGAN'],
             ['1', 'RT0001', 'Kursi Roda Standar', 'Karma S-Ergo 125', '2022', 'RT-KRD-01', '3200000', '5', '1', '6', 'Pintu Masuk IGD'],
             ['2', 'RT0002', 'Brankar Pasien Emergency', 'Paramount Bed', '2021', 'RT-BRK-01', '18500000', '8', '0', '8', 'Kondisi Prima']
+          ],
+          'RESPON TIME': [
+            ['NO', 'ID', 'TANGGAL', 'JAM DATANG', 'JAM DITERIMA PERAWAT/POS/SATPAM', 'JAM DIPERIKSA DOKTER TRIAGE', 'JAM DIPERIKSA DOKTER IGD', 'RESPON PERAWAT/POS/SATPAM', 'RESPON DOKTER TRIAGE', 'RESPON DOKTER IGD'],
+            ['1', 'RSP001', todayISO, '08:00:00', '08:01:15', '08:02:04', '08:04:30', '01 Menit 15 Detik', '02 Menit 04 Detik', '04 Menit 30 Detik'],
+            ['2', 'RSP002', todayISO, '09:15:10', '09:16:00', '09:18:25', '09:20:05', '00 Menit 50 Detik', '03 Menit 15 Detik', '04 Menit 55 Detik'],
+            ['3', 'RSP003', prevMonthISO, '14:20:00', '14:22:04', '14:25:12', '14:28:40', '02 Menit 04 Detik', '05 Menit 12 Detik', '08 Menit 40 Detik']
           ]
         };
 
@@ -1919,7 +1935,7 @@
           getAllSheetsData(token, clientRevs) {
             const result = {};
             const revs = {};
-            ['KUNJUNGAN', 'LIFE SAVING', 'KLB', 'RETENSI', 'IDUL FITRI', 'USERS', 'INVENTARIS ALAT KESEHATAN', 'INVENTARIS ALAT TENUN', 'INVENTARIS ALAT RUMAH TANGGA'].forEach(name => {
+            ['KUNJUNGAN', 'LIFE SAVING', 'KLB', 'RETENSI', 'IDUL FITRI', 'USERS', 'INVENTARIS ALAT KESEHATAN', 'INVENTARIS ALAT TENUN', 'INVENTARIS ALAT RUMAH TANGGA', 'RESPON TIME'].forEach(name => {
               const raw = getStorageSheet(name);
               const fp = '1:' + raw.length;
               revs[name] = fp;
@@ -1964,17 +1980,17 @@
 
                   // Super Admin selalu mendapatkan Full Akses ke semua menu
                   let otorisasi = isSuper 
-                    ? 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris'
+                    ? 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris,Respon Time'
                     : (idxOto !== -1 && data[i][idxOto] ? data[i][idxOto] : '').toString().trim();
 
                   // Default otorisasi jika kosong:
-                  // Visitor/User: 6 menu klinis
-                  // Admin: 7 menu klinis + Inventaris
+                  // Visitor/User: semua menu klinis termasuk Respon Time
+                  // Admin: semua menu klinis + Inventaris + Respon Time
                   if (!otorisasi) {
                     if (roleLower === 'visitor' || roleLower === 'user') {
-                      otorisasi = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri';
+                      otorisasi = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Respon Time';
                     } else {
-                      otorisasi = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris';
+                      otorisasi = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris,Respon Time';
                     }
                   }
                   const finalUser = (data[i][idxNama] || '').toString().trim();
@@ -2007,6 +2023,49 @@
               }
 
               let data = getStorageSheet(sheetName);
+              if (sheetName === 'RESPON TIME') {
+                const parseSec = (v) => {
+                  if (!v) return null;
+                  const m = String(v).trim().replace(/\./g, ':').match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+                  if (!m) return null;
+                  let h = parseInt(m[1], 10), mn = parseInt(m[2], 10), sc = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+                  const ap = m[4] ? m[4].toUpperCase() : '';
+                  if (ap === 'PM' && h < 12) h += 12;
+                  if (ap === 'AM' && h === 12) h = 0;
+                  if (h < 0 || h > 23 || mn < 0 || mn > 59 || sc < 0 || sc > 59) return null;
+                  return h * 3600 + mn * 60 + sc;
+                };
+                const normSec = (sec) => {
+                  const h = Math.floor(sec / 3600), mn = Math.floor((sec % 3600) / 60), sc = sec % 60;
+                  return ('0' + h).slice(-2) + ':' + ('0' + mn).slice(-2) + ':' + ('0' + sc).slice(-2);
+                };
+                const calcDiff = (a, b) => {
+                  let d = b - a;
+                  if (d < 0 && (d + 86400) <= 43200) d += 86400;
+                  return d;
+                };
+                const fmtDur = (sec) => {
+                  const mins = Math.floor(sec / 60), rem = sec % 60;
+                  return (mins < 10 ? '0' + mins : String(mins)) + ' Menit ' + ('0' + rem).slice(-2) + ' Detik';
+                };
+                const tgl = (rowData[2] || '').toString().trim();
+                const t0 = parseSec(rowData[3]), t1 = parseSec(rowData[4]), t2 = parseSec(rowData[5]), t3 = parseSec(rowData[6]);
+                if (!tgl) throw new Error('Tanggal Respon Time wajib diisi.');
+                if (t0 === null || t1 === null || t2 === null || t3 === null) {
+                  throw new Error('Seluruh kolom jam wajib diisi dengan format HH:MM:SS.');
+                }
+                const d1 = calcDiff(t0, t1), d2 = calcDiff(t0, t2), d3 = calcDiff(t0, t3);
+                if (d1 < 0) throw new Error('Jam Diterima Perawat/POS/Satpam tidak boleh lebih awal dari Jam Datang.');
+                if (d2 < d1) throw new Error('Jam Diperiksa Dokter Triage tidak boleh lebih awal dari Jam Diterima Perawat/POS/Satpam.');
+                if (d3 < d2) throw new Error('Jam Diperiksa Dokter IGD tidak boleh lebih awal dari Jam Diperiksa Dokter Triage.');
+                rowData[3] = normSec(t0);
+                rowData[4] = normSec(t1);
+                rowData[5] = normSec(t2);
+                rowData[6] = normSec(t3);
+                rowData[7] = fmtDur(d1);
+                rowData[8] = fmtDur(d2);
+                rowData[9] = fmtDur(d3);
+              }
               if (!isUpdate) {
                 if (sheetName === 'KUNJUNGAN') {
                   const newDate = mockNormDate(rowData[2]);
@@ -2566,7 +2625,7 @@
     const KAPASITAS_TT_RETENSI = 40; // Kapasitas tempat tidur ruang observasi/retensi IGD RSUD Subang (dapat diubah sewaktu-waktu sesuai kapasitas aktual)
 
     const paginatedMenus = [
-      'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Users',
+      'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Respon Time', 'Users',
       'Inventaris Alat Kesehatan', 'Inventaris Alat Tenun', 'Inventaris Alat Rumah Tangga'
     ];
     let currentPage = 1;
@@ -2703,11 +2762,23 @@
         { n: 'NO', t: 'readonly' }, { n: 'ID', t: 'readonly' }, { n: 'NAMA', t: 'text' },
         { n: 'PASSWORD', t: 'password' }, { n: 'HAK AKSES', t: 'dropdown', opt: ['Super Admin', 'Admin', 'Visitor'], default: 'Admin' },
         { n: 'Email', t: 'text' },
-        { n: 'OTORISASI', t: 'checkboxes', opt: ['Beranda', 'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Users', 'Inventaris'], default: 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris' }
+        { n: 'OTORISASI', t: 'checkboxes', opt: ['Beranda', 'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Inventaris', 'Respon Time', 'Users'], default: 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris,Respon Time' }
       ],
       'Inventaris Alat Kesehatan': INVENTARIS_SCHEMA,
       'Inventaris Alat Tenun': INVENTARIS_SCHEMA,
-      'Inventaris Alat Rumah Tangga': INVENTARIS_SCHEMA
+      'Inventaris Alat Rumah Tangga': INVENTARIS_SCHEMA,
+      'Respon Time': [
+        { n: 'NO', t: 'readonly' },
+        { n: 'ID', t: 'readonly' },
+        { n: 'TANGGAL', t: 'date' },
+        { n: 'JAM DATANG', t: 'time', desc: 'Jam saat Pasien IGD Turun dari Mobil' },
+        { n: 'JAM DITERIMA PERAWAT/POS/SATPAM', t: 'time', desc: 'Jam saat Pasien di Terima Oleh Perawat/POS/Satpam' },
+        { n: 'JAM DIPERIKSA DOKTER TRIAGE', t: 'time', desc: 'Jam saat Pasien di Periksa Oleh Dokter Triage' },
+        { n: 'JAM DIPERIKSA DOKTER IGD', t: 'time', desc: 'Jam saat Pasien di Periksa Oleh Dokter IGD' },
+        { n: 'RESPON PERAWAT/POS/SATPAM', t: 'readonly', desc: 'Otomatis: Menit & Detik dari Jam Datang' },
+        { n: 'RESPON DOKTER TRIAGE', t: 'readonly', desc: 'Otomatis: Menit & Detik dari Jam Datang' },
+        { n: 'RESPON DOKTER IGD', t: 'readonly', desc: 'Otomatis: Menit & Detik dari Jam Datang' }
+      ]
     };
 
     window.onload = function() {
@@ -2766,6 +2837,7 @@
               if (data['INVENTARIS ALAT KESEHATAN'] && Array.isArray(data['INVENTARIS ALAT KESEHATAN'])) CACHE['Inventaris Alat Kesehatan'] = data['INVENTARIS ALAT KESEHATAN'];
               if (data['INVENTARIS ALAT TENUN'] && Array.isArray(data['INVENTARIS ALAT TENUN'])) CACHE['Inventaris Alat Tenun'] = data['INVENTARIS ALAT TENUN'];
               if (data['INVENTARIS ALAT RUMAH TANGGA'] && Array.isArray(data['INVENTARIS ALAT RUMAH TANGGA'])) CACHE['Inventaris Alat Rumah Tangga'] = data['INVENTARIS ALAT RUMAH TANGGA'];
+              if (data['RESPON TIME'] && Array.isArray(data['RESPON TIME'])) CACHE['Respon Time'] = data['RESPON TIME'];
               
               lastSyncTime = new Date();
               updateSyncStatusText();
@@ -2879,11 +2951,11 @@
     }
 
     // Daftar semua menu yang tersedia di aplikasi
-    const ALL_MENUS = ['Beranda', 'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Users', 'Inventaris'];
+    const ALL_MENUS = ['Beranda', 'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Users', 'Inventaris', 'Respon Time'];
     // Default hak akses Admin: semua menu dapat diakses kecuali menu Users & Setting
-    const DEFAULT_MENUS = ['Beranda', 'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Inventaris'];
+    const DEFAULT_MENUS = ['Beranda', 'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Inventaris', 'Respon Time'];
     // Default hak akses User/Visitor: semua menu kecuali Inventaris, Users, Setting
-    const VISITOR_DEFAULT_MENUS = ['Beranda', 'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri'];
+    const VISITOR_DEFAULT_MENUS = ['Beranda', 'Kunjungan', 'Life Saving', 'KLB', 'Retensi', 'Idul Fitri', 'Respon Time'];
 
     function getStoredMenus() {
       if (isSuperAdmin()) {
@@ -3303,8 +3375,8 @@
         if (viewBackupDB) viewBackupDB.style.display = 'none';
         document.getElementById('crud-title').innerText = "Data " + m;
         
-        // Pengaturan Filter (Kunjungan, Life Saving & Retensi menggunakan Filter Tahun & Bulan)
-        const monthYearFilterMenus = ['Kunjungan', 'Life Saving', 'Retensi'];
+        // Pengaturan Filter (Kunjungan, Life Saving, Retensi & Respon Time menggunakan Filter Tahun & Bulan)
+        const monthYearFilterMenus = ['Kunjungan', 'Life Saving', 'Retensi', 'Respon Time'];
         document.getElementById('global-filter-box').style.display = monthYearFilterMenus.includes(m) ? 'flex' : 'none';
         document.getElementById('klb-filter-box').style.display = (m === 'KLB') ? 'flex' : 'none';
         document.getElementById('idulfitri-filter-box').style.display = (m === 'Idul Fitri') ? 'flex' : 'none';
@@ -3324,10 +3396,11 @@
         if (fLsKetGrp) fLsKetGrp.style.display = (m === 'Life Saving') ? 'flex' : 'none';
         if (fRetensiJamGrp) fRetensiJamGrp.style.display = (m === 'Retensi') ? 'flex' : 'none';
         if (fSearchGrp) {
-          fSearchGrp.style.display = (m === 'Kunjungan' || m === 'Life Saving' || m === 'Retensi') ? 'flex' : 'none';
+          fSearchGrp.style.display = (m === 'Kunjungan' || m === 'Life Saving' || m === 'Retensi' || m === 'Respon Time') ? 'flex' : 'none';
           if (searchInput) {
             if (m === 'Life Saving') searchInput.placeholder = 'ID / Pasien / CM...';
             else if (m === 'Retensi') searchInput.placeholder = 'ID / Kasus / Jam...';
+            else if (m === 'Respon Time') searchInput.placeholder = 'ID / Tanggal / Jam...';
             else searchInput.placeholder = 'ID / Teks...';
           }
         }
@@ -3343,6 +3416,8 @@
         document.getElementById('btn-export-idulfitri').style.display = (!isVisitor && m === 'Idul Fitri') ? 'inline-block' : 'none';
         const btnExpInv = document.getElementById('btn-export-inventaris');
         if (btnExpInv) btnExpInv.style.display = (canAccessInventaris() && isInventarisMenu(m)) ? 'inline-block' : 'none';
+        const btnExpRt = document.getElementById('btn-export-respontime');
+        if (btnExpRt) btnExpRt.style.display = (!isVisitor && m === 'Respon Time') ? 'inline-block' : 'none';
 
         // Kontrol Box Paginasi (Kunjungan, Life Saving, KLB, Retensi & Idul Fitri)
         const pagBox = document.getElementById('pagination-box');
@@ -4194,7 +4269,8 @@
         'Users': 'USERS',
         'Inventaris Alat Kesehatan': 'INVENTARIS ALAT KESEHATAN',
         'Inventaris Alat Tenun': 'INVENTARIS ALAT TENUN',
-        'Inventaris Alat Rumah Tangga': 'INVENTARIS ALAT RUMAH TANGGA'
+        'Inventaris Alat Rumah Tangga': 'INVENTARIS ALAT RUMAH TANGGA',
+        'Respon Time': 'RESPON TIME'
       };
       return map[m] || m;
     }
@@ -4278,7 +4354,7 @@
     }
 
     function updateDinamisFilters(data) {
-      const filterableMenus = ['Kunjungan', 'Life Saving', 'Retensi', 'KLB', 'Idul Fitri'];
+      const filterableMenus = ['Kunjungan', 'Life Saving', 'Retensi', 'Respon Time', 'KLB', 'Idul Fitri'];
       if (!filterableMenus.includes(currentMenu) && !isInventarisMenu(currentMenu)) return;
 
       const yearSelect = document.getElementById('filter-tahun');
@@ -4304,7 +4380,7 @@
       let idulFitriKeterangans = new Set();
 
       for (let i = 1; i < data.length; i++) {
-        if (currentMenu === 'Kunjungan' || currentMenu === 'Life Saving' || currentMenu === 'Retensi') {
+        if (currentMenu === 'Kunjungan' || currentMenu === 'Life Saving' || currentMenu === 'Retensi' || currentMenu === 'Respon Time') {
           let dateVal = (typeof normalizeDateStr === 'function') ? normalizeDateStr(data[i][2]) : data[i][2];
           let d = new Date(dateVal);
           if (isNaN(d.getTime())) d = new Date(data[i][2]);
@@ -4325,7 +4401,7 @@
         }
       }
 
-      if (currentMenu === 'Kunjungan' || currentMenu === 'Life Saving' || currentMenu === 'Retensi') {
+      if (currentMenu === 'Kunjungan' || currentMenu === 'Life Saving' || currentMenu === 'Retensi' || currentMenu === 'Respon Time') {
         const sortedY = Array.from(years).sort((a,b) => b-a);
         const targetYear = curYearVal || (sortedY.includes(nowYear) ? nowYear : '');
         yearSelect.innerHTML = '<option value="">Semua Tahun</option>';
@@ -4449,7 +4525,7 @@
       const m = currentMenu;
       let filtered = [data[0]];
 
-      if (m === 'Kunjungan' || m === 'Life Saving' || m === 'Retensi') {
+      if (m === 'Kunjungan' || m === 'Life Saving' || m === 'Retensi' || m === 'Respon Time') {
         const rawY = document.getElementById('filter-tahun').value;
         const rawM = document.getElementById('filter-bulan').value;
         const fYear = rawY ? parseInt(rawY, 10) : null;
@@ -4490,7 +4566,7 @@
               const rowNama = String(data[i][4] || '').toLowerCase();
               const rowCm = String(data[i][5] || '').toLowerCase();
               if (!rowId.includes(fSearch) && !rowNama.includes(fSearch) && !rowCm.includes(fSearch)) matchExtra = false;
-            } else if (m === 'Retensi') {
+            } else if (m === 'Retensi' || m === 'Respon Time') {
               const rowStr = data[i].join(' ').toLowerCase();
               if (!rowStr.includes(fSearch)) matchExtra = false;
             }
@@ -4575,16 +4651,24 @@
       
       const klbCards = document.getElementById('klb-summary-cards');
       const idulCards = document.getElementById('idulfitri-summary-cards');
+      const rtCards = document.getElementById('respontime-summary-cards');
 
       if (m === 'KLB') {
         renderKlbSummary(filtered);
         if (idulCards) idulCards.style.display = 'none';
+        if (rtCards) rtCards.style.display = 'none';
       } else if (m === 'Idul Fitri') {
         renderIdulFitriSummary(filtered);
         if (klbCards) klbCards.style.display = 'none';
+        if (rtCards) rtCards.style.display = 'none';
+      } else if (m === 'Respon Time') {
+        renderResponTimeSummary(filtered);
+        if (klbCards) klbCards.style.display = 'none';
+        if (idulCards) idulCards.style.display = 'none';
       } else {
         if (klbCards) klbCards.style.display = 'none';
         if (idulCards) idulCards.style.display = 'none';
+        if (rtCards) rtCards.style.display = 'none';
       }
       
       return filtered;
@@ -4712,6 +4796,102 @@
         }
       }
       document.getElementById('idulfitri-ket-content').innerHTML = ketHtml || '<div class="summary-item"><span>-</span><b>0</b></div>';
+    }
+
+    // --- FUNGSI RENDER SUMMARY CARDS RESPON TIME ---
+    function renderResponTimeSummary(data) {
+      const container = document.getElementById('respontime-summary-cards');
+      if (!container) return;
+      container.style.display = 'grid';
+
+      const TARGET_INPUT_BULANAN = 70;
+      const BATAS_DETIK_5_MENIT = 300; // 05 Menit 00 Detik
+
+      const fmtPct = (n, total) => {
+        if (!total) return '0,0%';
+        return ((n / total) * 100).toFixed(1).replace('.', ',') + '%';
+      };
+
+      const buildStats = (colIdx) => {
+        const vals = [];
+        for (let i = 1; i < (data ? data.length : 0); i++) {
+          const sec = parseResponDurationToSeconds(data[i][colIdx]);
+          if (sec !== null && sec >= 0) vals.push(sec);
+        }
+        if (vals.length === 0) {
+          return `
+            <div class="summary-item"><span>Rata-rata</span><b>-</b></div>
+            <div class="summary-item"><span>Tercepat / Terlama</span><b>-</b></div>
+            <div class="summary-item" style="color:#2e7d32;"><span>≤ 5 Menit</span><b>0 (0,0%)</b></div>
+            <div class="summary-item" style="color:#c62828;"><span>&gt; 5 Menit</span><b>0 (0,0%)</b></div>
+            <div class="summary-item" style="border-top:1px solid #e0f2f1; padding-top:5px; margin-top:5px;"><span><b>Total Sampel</b></span><b>0</b></div>
+          `;
+        }
+        const total = vals.length;
+        const sum = vals.reduce((a, b) => a + b, 0);
+        const avgSec = Math.round(sum / total);
+        const minSec = Math.min.apply(null, vals);
+        const maxSec = Math.max.apply(null, vals);
+        const cntLe5 = vals.filter(s => s <= BATAS_DETIK_5_MENIT).length;
+        const cntGt5 = total - cntLe5;
+        return `
+          <div class="summary-item"><span>Rata-rata</span><b>${formatResponDuration(avgSec)}</b></div>
+          <div class="summary-item"><span>Tercepat</span><b>${formatResponDuration(minSec)}</b></div>
+          <div class="summary-item"><span>Terlama</span><b>${formatResponDuration(maxSec)}</b></div>
+          <div class="summary-item" style="border-top:1px dashed #e0f2f1; padding-top:5px; margin-top:5px; color:#2e7d32;"><span>≤ 5 Menit</span><b>${cntLe5} (${fmtPct(cntLe5, total)})</b></div>
+          <div class="summary-item" style="color:#c62828;"><span>&gt; 5 Menit</span><b>${cntGt5} (${fmtPct(cntGt5, total)})</b></div>
+          <div class="summary-item" style="border-top:1px solid #e0f2f1; padding-top:5px; margin-top:5px;"><span><b>Total Sampel</b></span><b>${total} pasien</b></div>
+        `;
+      };
+
+      const elPerawat = document.getElementById('respontime-perawat-content');
+      const elTriage = document.getElementById('respontime-triage-content');
+      const elDokter = document.getElementById('respontime-dokter-content');
+      const elTarget = document.getElementById('respontime-target-content');
+      if (elPerawat) elPerawat.innerHTML = buildStats(7);
+      if (elTriage) elTriage.innerHTML = buildStats(8);
+      if (elDokter) elDokter.innerHTML = buildStats(9);
+
+      if (elTarget) {
+        const now = new Date();
+        const rawY = document.getElementById('filter-tahun') ? document.getElementById('filter-tahun').value : '';
+        const rawM = document.getElementById('filter-bulan') ? document.getElementById('filter-bulan').value : '';
+        const targetYear = rawY ? parseInt(rawY, 10) : now.getFullYear();
+        const targetMonth = rawM ? parseInt(rawM, 10) : (now.getMonth() + 1);
+        const bulanNames = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const periodeLabel = (bulanNames[targetMonth] || '') + ' ' + targetYear;
+
+        const sourceRows = (CACHE['Respon Time'] && CACHE['Respon Time'].length > 1) ? CACHE['Respon Time'] : (data || []);
+        let monthlyCount = 0;
+        for (let i = 1; i < sourceRows.length; i++) {
+          const dateVal = (typeof normalizeDateStr === 'function') ? normalizeDateStr(sourceRows[i][2]) : sourceRows[i][2];
+          let d = new Date(dateVal);
+          if (isNaN(d.getTime())) d = new Date(sourceRows[i][2]);
+          if (!isNaN(d.getTime()) && d.getFullYear() === targetYear && (d.getMonth() + 1) === targetMonth) {
+            monthlyCount++;
+          }
+        }
+
+        const pctNum = (monthlyCount / TARGET_INPUT_BULANAN) * 100;
+        const pctStr = pctNum.toFixed(1).replace('.', ',') + '%';
+        const barPct = Math.min(100, Math.max(0, pctNum)).toFixed(1);
+        const sisa = Math.max(0, TARGET_INPUT_BULANAN - monthlyCount);
+        const isReached = monthlyCount >= TARGET_INPUT_BULANAN;
+        const barColor = isReached ? '#2e7d32' : (pctNum >= 50 ? '#00897b' : '#ef6c00');
+
+        elTarget.innerHTML = `
+          <div class="summary-item"><span>Periode</span><b>${escapeHtml(periodeLabel)}</b></div>
+          <div class="summary-item"><span>Jumlah Inputan</span><b>${monthlyCount} / ${TARGET_INPUT_BULANAN}</b></div>
+          <div class="summary-item"><span>Capaian Target</span><b style="color:${barColor};">${pctStr}</b></div>
+          <div style="margin: 8px 0 6px; background: #e0f2f1; border-radius: 999px; height: 9px; overflow: hidden;">
+            <div style="width: ${barPct}%; height: 100%; background: ${barColor}; border-radius: 999px; transition: width 0.3s ease;"></div>
+          </div>
+          <div class="summary-item" style="border-top:1px solid #e0f2f1; padding-top:5px; margin-top:5px; font-size:0.82rem; color:${isReached ? '#2e7d32' : '#546e7a'};">
+            <span>${isReached ? '✅ Target bulanan tercapai!' : 'Sisa Target'}</span>
+            <b>${isReached ? '+' + (monthlyCount - TARGET_INPUT_BULANAN) : sisa + ' inputan'}</b>
+          </div>
+        `;
+      }
     }
 
     // --- FUNGSI RENDER RINGKASAN CEPAT OPERASIONAL BERANDA ---
@@ -4909,7 +5089,7 @@
       }
 
       let activeSearchQuery = '';
-      if (currentMenu === 'Kunjungan' || currentMenu === 'Life Saving' || currentMenu === 'Retensi') {
+      if (currentMenu === 'Kunjungan' || currentMenu === 'Life Saving' || currentMenu === 'Retensi' || currentMenu === 'Respon Time') {
         const inp = document.getElementById('filter-kunjungan-search');
         if (inp) activeSearchQuery = inp.value.trim();
       } else if (currentMenu === 'KLB') {
@@ -5420,6 +5600,7 @@
     function exportKLBToExcel() { generateExcel('KLB', 'KLB', 'special'); }
     function exportRetensiToExcel() { generateExcel('Retensi', 'RETENSI', 'month'); }
     function exportIdulFitriToExcel() { generateExcel('Idul Fitri', 'IDUL FITRI', 'yearOnly'); }
+    function exportResponTimeToExcel() { generateExcel('Respon Time', 'RESPON TIME', 'month'); }
     function exportInventarisToExcel() {
       if (!isInventarisMenu(currentMenu)) return;
       generateExcel(currentMenu, getTargetSheet(currentMenu), 'inventaris');
@@ -5869,6 +6050,9 @@
                     !rowNonBedah.includes(fSearch) && !rowKebidanan.includes(fSearch)) {
                   matchExtra = false;
                 }
+              } else if (menuKey === 'Respon Time') {
+                const rowStr = dataRaw[i].join(' ').toLowerCase();
+                if (!rowStr.includes(fSearch)) matchExtra = false;
               }
             }
             if (matchExtra) filteredData.push(dataRaw[i]);
@@ -6433,6 +6617,7 @@
             input = document.createElement('input');
             if (col.t === 'number') { input.type = 'number'; input.min = '0'; input.step = '1'; }
             else if (col.t === 'date') input.type = 'date';
+            else if (col.t === 'time') { input.type = 'time'; input.step = '1'; }
             else if (col.t === 'password') input.type = 'password';
             else input.type = 'text';
             if (col.t === 'readonly') input.setAttribute('readonly', true);
@@ -6510,6 +6695,8 @@
                     input.value = `${yr}-${mo}-${da}`;
                   } else input.value = val;
                 } catch(e) { input.value = val; }
+              } else if (col.t === 'time' && val) {
+                input.value = normalizeTimeHHMMSS(val);
               } else if (col.t === 'nominal' && val) {
                 input.value = formatNominalRibuan(val);
               } else input.value = (val !== '' && val !== null && val !== undefined) ? val : (col.t === 'number' ? 0 : '');
@@ -6593,6 +6780,10 @@
                input.addEventListener('input', calculateInventaris);
                input.addEventListener('change', calculateInventaris);
             }
+            if (currentMenu === 'Respon Time' && col.t === 'time') {
+               input.addEventListener('input', calculateResponTime);
+               input.addEventListener('change', calculateResponTime);
+            }
           }
           if (col.t === 'checkboxes' && wrapBox) {
             grp.style.gridColumn = '1 / -1';
@@ -6617,6 +6808,13 @@
         if (isInventarisMenu(currentMenu)) {
           calculateInventaris();
         }
+        if (currentMenu === 'Respon Time') {
+          const rtInfo = document.createElement('div');
+          rtInfo.id = 'respontime-calc-info';
+          rtInfo.style.cssText = 'grid-column: 1 / -1; margin-top: 4px;';
+          grid.appendChild(rtInfo);
+          calculateResponTime();
+        }
         snapshotFormValues();
       }
     }
@@ -6637,6 +6835,179 @@
       const vBaik = Math.max(0, parseInt(elBaik.value, 10) || 0);
       const vRusak = Math.max(0, parseInt(elRusak.value, 10) || 0);
       elJumlah.value = vBaik + vRusak;
+    }
+
+    // --- HELPER & VALIDASI RESPON TIME ---
+    function parseTimeToSeconds(val) {
+      if (!val) return null;
+      const s = String(val).trim().replace(/\./g, ':');
+      const m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+      if (!m) return null;
+      let hh = parseInt(m[1], 10);
+      const mm = parseInt(m[2], 10);
+      const ss = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+      const ampm = m[4] ? m[4].toUpperCase() : '';
+      if (ampm === 'PM' && hh < 12) hh += 12;
+      if (ampm === 'AM' && hh === 12) hh = 0;
+      if (isNaN(hh) || isNaN(mm) || isNaN(ss) || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return null;
+      return hh * 3600 + mm * 60 + ss;
+    }
+
+    function normalizeTimeHHMMSS(val) {
+      const totalSec = parseTimeToSeconds(val);
+      if (totalSec === null) return '';
+      const hh = Math.floor(totalSec / 3600);
+      const mm = Math.floor((totalSec % 3600) / 60);
+      const ss = totalSec % 60;
+      return ('0' + hh).slice(-2) + ':' + ('0' + mm).slice(-2) + ':' + ('0' + ss).slice(-2);
+    }
+
+    function calcResponSeconds(startSec, endSec) {
+      if (startSec === null || endSec === null) return null;
+      let diff = endSec - startSec;
+      if (diff < 0 && (diff + 86400) <= 43200) {
+        diff += 86400;
+      }
+      return diff;
+    }
+
+    function formatResponDuration(totalSec) {
+      if (totalSec === null || totalSec === undefined || isNaN(totalSec) || totalSec < 0) return '';
+      const secInt = Math.round(totalSec);
+      const mins = Math.floor(secInt / 60);
+      const secs = secInt % 60;
+      const minStr = mins < 10 ? ('0' + mins) : String(mins);
+      const secStr = ('0' + secs).slice(-2);
+      return minStr + ' Menit ' + secStr + ' Detik';
+    }
+
+    function parseResponDurationToSeconds(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const s = String(val).trim();
+      const mText = s.match(/^(\d+)\s*menit(?:\s*(\d+)\s*detik)?$/i);
+      if (mText) {
+        const mins = parseInt(mText[1], 10);
+        const secs = mText[2] !== undefined ? parseInt(mText[2], 10) : 0;
+        return mins * 60 + secs;
+      }
+      const mColon = s.match(/^(\d+):(\d{2})$/);
+      if (mColon) {
+        return parseInt(mColon[1], 10) * 60 + parseInt(mColon[2], 10);
+      }
+      const num = parseFloat(s);
+      if (!isNaN(num) && num >= 0 && /^\d+(?:\.\d+)?$/.test(s)) {
+        return Math.round(num * 60);
+      }
+      return null;
+    }
+
+    function calculateResponTime() {
+      if (currentMenu !== 'Respon Time') return;
+      const elDatang = document.getElementById('inp_3');
+      const elPerawat = document.getElementById('inp_4');
+      const elTriage = document.getElementById('inp_5');
+      const elDokter = document.getElementById('inp_6');
+      const elRt1 = document.getElementById('inp_7');
+      const elRt2 = document.getElementById('inp_8');
+      const elRt3 = document.getElementById('inp_9');
+      const infoEl = document.getElementById('respontime-calc-info');
+
+      const t0 = elDatang ? parseTimeToSeconds(elDatang.value) : null;
+      const t1 = elPerawat ? parseTimeToSeconds(elPerawat.value) : null;
+      const t2 = elTriage ? parseTimeToSeconds(elTriage.value) : null;
+      const t3 = elDokter ? parseTimeToSeconds(elDokter.value) : null;
+
+      const d1 = (t0 !== null && t1 !== null) ? calcResponSeconds(t0, t1) : null;
+      const d2 = (t0 !== null && t2 !== null) ? calcResponSeconds(t0, t2) : null;
+      const d3 = (t0 !== null && t3 !== null) ? calcResponSeconds(t0, t3) : null;
+
+      if (elRt1) elRt1.value = (d1 !== null && d1 >= 0) ? formatResponDuration(d1) : '';
+      if (elRt2) elRt2.value = (d2 !== null && d2 >= 0) ? formatResponDuration(d2) : '';
+      if (elRt3) elRt3.value = (d3 !== null && d3 >= 0) ? formatResponDuration(d3) : '';
+
+      if (!infoEl) return;
+
+      const errors = [];
+      if (d1 !== null && d1 < 0) errors.push('Jam Diterima Perawat/POS/Satpam tidak boleh lebih awal dari Jam Datang.');
+      if (d1 !== null && d2 !== null && d2 < d1) errors.push('Jam Diperiksa Dokter Triage tidak boleh lebih awal dari Jam Diterima Perawat/POS/Satpam.');
+      if (d2 !== null && d3 !== null && d3 < d2) errors.push('Jam Diperiksa Dokter IGD tidak boleh lebih awal dari Jam Diperiksa Dokter Triage.');
+
+      if (errors.length > 0) {
+        infoEl.innerHTML = `<div style="padding:10px 14px; border-radius:8px; background:#ffebee; border:1px solid #ef5350; color:#c62828; font-size:0.84rem; font-weight:600;">⚠️ ${escapeHtml(errors[0])}</div>`;
+      } else if (d1 !== null || d2 !== null || d3 !== null) {
+        infoEl.innerHTML = `
+          <div style="padding:10px 14px; border-radius:8px; background:#e0f2f1; border:1px solid #80cbc4; color:#004d40; font-size:0.84rem; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+            <b>⏱️ Ringkasan Respon Time (dari Jam Datang):</b>
+            <span>1. Perawat/POS/Satpam: <b>${d1 !== null ? formatResponDuration(d1) : '-'}</b></span>
+            <span>2. Dokter Triage: <b>${d2 !== null ? formatResponDuration(d2) : '-'}</b></span>
+            <span>3. Dokter IGD: <b>${d3 !== null ? formatResponDuration(d3) : '-'}</b></span>
+          </div>
+        `;
+      } else {
+        infoEl.innerHTML = `<div style="padding:8px 12px; border-radius:8px; background:#f5f5f5; border:1px solid #e0e0e0; color:#607d8b; font-size:0.82rem;">ℹ️ Isi Jam Datang dan 3 jam penerimaan/pemeriksaan (Jam:Menit:Detik) untuk menghitung otomatis durasi Respon Time (contoh: 02 Menit 04 Detik).</div>`;
+      }
+    }
+
+    function validateResponTimeForm() {
+      if (currentMenu !== 'Respon Time') return true;
+      const elTgl = document.getElementById('inp_2');
+      const elDatang = document.getElementById('inp_3');
+      const elPerawat = document.getElementById('inp_4');
+      const elTriage = document.getElementById('inp_5');
+      const elDokter = document.getElementById('inp_6');
+
+      if (!elTgl || !elTgl.value) {
+        showToast('⚠️ Tanggal Respon Time wajib diisi.');
+        if (elTgl) elTgl.focus();
+        return false;
+      }
+      if (!elDatang || parseTimeToSeconds(elDatang.value) === null) {
+        showToast('⚠️ Jam Datang (saat Pasien IGD turun dari mobil) wajib diisi.');
+        if (elDatang) elDatang.focus();
+        return false;
+      }
+      if (!elPerawat || parseTimeToSeconds(elPerawat.value) === null) {
+        showToast('⚠️ Jam Diterima Oleh Perawat/POS/Satpam wajib diisi.');
+        if (elPerawat) elPerawat.focus();
+        return false;
+      }
+      if (!elTriage || parseTimeToSeconds(elTriage.value) === null) {
+        showToast('⚠️ Jam Diperiksa Oleh Dokter Triage wajib diisi.');
+        if (elTriage) elTriage.focus();
+        return false;
+      }
+      if (!elDokter || parseTimeToSeconds(elDokter.value) === null) {
+        showToast('⚠️ Jam Diperiksa Oleh Dokter IGD wajib diisi.');
+        if (elDokter) elDokter.focus();
+        return false;
+      }
+
+      const t0 = parseTimeToSeconds(elDatang.value);
+      const t1 = parseTimeToSeconds(elPerawat.value);
+      const t2 = parseTimeToSeconds(elTriage.value);
+      const t3 = parseTimeToSeconds(elDokter.value);
+      const d1 = calcResponSeconds(t0, t1);
+      const d2 = calcResponSeconds(t0, t2);
+      const d3 = calcResponSeconds(t0, t3);
+
+      if (d1 < 0) {
+        showToast('⚠️ Jam Diterima Perawat/POS/Satpam tidak boleh lebih awal dari Jam Datang.');
+        elPerawat.focus();
+        return false;
+      }
+      if (d2 < d1) {
+        showToast('⚠️ Jam Diperiksa Dokter Triage tidak boleh lebih awal dari Jam Diterima Perawat/POS/Satpam.');
+        elTriage.focus();
+        return false;
+      }
+      if (d3 < d2) {
+        showToast('⚠️ Jam Diperiksa Dokter IGD tidak boleh lebih awal dari Jam Diperiksa Dokter Triage.');
+        elDokter.focus();
+        return false;
+      }
+
+      calculateResponTime();
+      return true;
     }
 
     function calculateKunjungan() {
@@ -7477,6 +7848,7 @@
       if (currentMenu === 'Retensi' && !validateRetensiForm()) return;
       if (currentMenu === 'Users' && !validateUsersForm()) return;
       if (isInventarisMenu(currentMenu) && !validateInventarisForm()) return;
+      if (currentMenu === 'Respon Time' && !validateResponTimeForm()) return;
 
       isSaving = true;
       ++currentDataFetchSeq;
@@ -8007,6 +8379,7 @@
       if (currentMenu === 'Retensi' && !validateRetensiForm()) return;
       if (currentMenu === 'Users' && !validateUsersForm()) return;
       if (isInventarisMenu(currentMenu) && !validateInventarisForm()) return;
+      if (currentMenu === 'Respon Time' && !validateResponTimeForm()) return;
 
       showConfirm({
         type: 'primary',

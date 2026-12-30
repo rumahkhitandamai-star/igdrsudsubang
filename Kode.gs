@@ -15,7 +15,8 @@ function getSessionSecret_() {
 
 const ALLOWED_SHEETS = [
   'USERS', 'KUNJUNGAN', 'LIFE SAVING', 'KLB', 'RETENSI', 'IDUL FITRI',
-  'INVENTARIS ALAT KESEHATAN', 'INVENTARIS ALAT TENUN', 'INVENTARIS ALAT RUMAH TANGGA'
+  'INVENTARIS ALAT KESEHATAN', 'INVENTARIS ALAT TENUN', 'INVENTARIS ALAT RUMAH TANGGA',
+  'RESPON TIME'
 ];
 
 function normalizeRetensiJam_(v) {
@@ -197,9 +198,9 @@ function ensureUsersSheetStructure(sheet) {
       sheet.getRange(1, nextCol).setValue('OTORISASI');
       const updatedRow = sheet.getLastRow();
       if (updatedRow > 1) {
-        const defaultAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris';
-        const visitorAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri';
-        const adminAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris';
+        const defaultAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris,Respon Time';
+        const visitorAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Respon Time';
+        const adminAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris,Respon Time';
         const colNama = curHeaders.indexOf('NAMA') !== -1 ? curHeaders.indexOf('NAMA') + 1 : 3;
         const colRole = curHeaders.indexOf('HAK AKSES') !== -1 ? curHeaders.indexOf('HAK AKSES') + 1 :
                         (curHeaders.indexOf('ROLE') !== -1 ? curHeaders.indexOf('ROLE') + 1 : 5);
@@ -223,9 +224,11 @@ function ensureUsersSheetStructure(sheet) {
     const totalRows = sheet.getLastRow();
     if (idxOto !== -1 && totalRows > 1) {
       const dataRange = sheet.getRange(2, 1, totalRows - 1, sheet.getLastColumn()).getValues();
-      const defaultVisitorAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri';
-      const defaultAdminAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris';
-      const superAdminAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris';
+      const defaultVisitorAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Respon Time';
+      const defaultAdminAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris,Respon Time';
+      const superAdminAuth = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris,Respon Time';
+      const props = PropertiesService.getScriptProperties();
+      const needsRtMigration = !props.getProperty('IGD_MIGRATED_RESPON_TIME_AUTH');
 
       for (let r = 0; r < dataRange.length; r++) {
         const u = colNamaIdx !== -1 ? (dataRange[r][colNamaIdx] || '').toString().trim().toLowerCase() : '';
@@ -239,16 +242,23 @@ function ensureUsersSheetStructure(sheet) {
             sheet.getRange(r + 2, idxOto + 1).setValue(superAdminAuth);
           }
         } else if (isVisitorOrUser) {
-          // Akun Visitor/User wajib dinormalisasi hanya ke 6 menu, bersihkan jika ada Inventaris / Users
+          // Akun Visitor/User wajib dinormalisasi tanpa Inventaris & Users (termasuk Respon Time)
           if (!curOto || curOto.toLowerCase().indexOf('inventaris') !== -1 || curOto.toLowerCase().indexOf('users') !== -1) {
             sheet.getRange(r + 2, idxOto + 1).setValue(defaultVisitorAuth);
+          } else if (needsRtMigration && curOto.toLowerCase().indexOf('respon time') === -1) {
+            sheet.getRange(r + 2, idxOto + 1).setValue(curOto + ',Respon Time');
           }
         } else {
           // Akun Admin: jika kolom OTORISASI kosong beri defaultAdminAuth; hormati konfigurasi yang sudah disimpan Super Admin
           if (!curOto) {
             sheet.getRange(r + 2, idxOto + 1).setValue(defaultAdminAuth);
+          } else if (needsRtMigration && curOto.toLowerCase().indexOf('respon time') === -1) {
+            sheet.getRange(r + 2, idxOto + 1).setValue(curOto + ',Respon Time');
           }
         }
+      }
+      if (needsRtMigration) {
+        props.setProperty('IGD_MIGRATED_RESPON_TIME_AUTH', '1');
       }
     }
   } catch(err) {
@@ -300,17 +310,17 @@ function authenticateUser(nama, password) {
 
         // Untuk Super Admin, selalu berikan Full Akses ke semua menu
         let otorisasi = isSuper 
-          ? 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris' 
+          ? 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Users,Inventaris,Respon Time' 
           : (idxOto !== -1 && data[i][idxOto] ? data[i][idxOto] : '').toString().trim();
 
         // Default otorisasi jika kolom OTORISASI kosong:
-        // Visitor/User: semua menu kecuali Inventaris, Users, Setting (6 menu)
-        // Admin: semua menu kecuali Users, Setting (7 menu + Inventaris)
+        // Visitor/User: semua menu kecuali Inventaris, Users, Setting
+        // Admin: semua menu kecuali Users, Setting (termasuk Inventaris & Respon Time)
         if (!otorisasi) {
           if (roleLower === 'visitor' || roleLower === 'user') {
-            otorisasi = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri';
+            otorisasi = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Respon Time';
           } else {
-            otorisasi = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris';
+            otorisasi = 'Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris,Respon Time';
           }
         }
 
@@ -358,6 +368,81 @@ function ensureInventarisSheets() {
   } catch (err) {
     console.warn('Peringatan penyesuaian sheet Inventaris: ' + err.toString());
   }
+}
+
+function ensureResponTimeSheet() {
+  try {
+    const ss = SpreadsheetApp.openById(SHEET_ID);
+    const headers = [
+      'NO', 'ID', 'TANGGAL', 'JAM DATANG',
+      'JAM DITERIMA PERAWAT/POS/SATPAM',
+      'JAM DIPERIKSA DOKTER TRIAGE',
+      'JAM DIPERIKSA DOKTER IGD',
+      'RESPON PERAWAT/POS/SATPAM',
+      'RESPON DOKTER TRIAGE',
+      'RESPON DOKTER IGD'
+    ];
+    let sheet = ss.getSheetByName('RESPON TIME');
+    if (!sheet) {
+      sheet = ss.insertSheet('RESPON TIME');
+      sheet.appendRow(headers);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    } else if (sheet.getLastRow() === 0) {
+      sheet.appendRow(headers);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    } else {
+      // Sinkronkan label header lama '(MENIT)' jika ada
+      const curHdr = sheet.getRange(1, 1, 1, Math.min(sheet.getLastColumn(), headers.length)).getDisplayValues()[0];
+      if (curHdr.length >= 10 && curHdr[7] === 'RESPON PERAWAT/POS/SATPAM (MENIT)') {
+        sheet.getRange(1, 8, 1, 3).setValues([[headers[7], headers[8], headers[9]]]);
+      }
+    }
+  } catch (err) {
+    console.warn('Peringatan penyesuaian sheet RESPON TIME: ' + err.toString());
+  }
+}
+
+function parseTimeToSeconds_(val) {
+  if (!val) return null;
+  const s = String(val).trim().replace(/\./g, ':');
+  const m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+  if (!m) return null;
+  let hh = parseInt(m[1], 10);
+  const mm = parseInt(m[2], 10);
+  const ss = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+  const ampm = m[4] ? m[4].toUpperCase() : '';
+  if (ampm === 'PM' && hh < 12) hh += 12;
+  if (ampm === 'AM' && hh === 12) hh = 0;
+  if (isNaN(hh) || isNaN(mm) || isNaN(ss) || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return null;
+  return hh * 3600 + mm * 60 + ss;
+}
+
+function normalizeTimeHHMMSS_(val) {
+  const totalSec = parseTimeToSeconds_(val);
+  if (totalSec === null) return '';
+  const hh = Math.floor(totalSec / 3600);
+  const mm = Math.floor((totalSec % 3600) / 60);
+  const ss = totalSec % 60;
+  return ('0' + hh).slice(-2) + ':' + ('0' + mm).slice(-2) + ':' + ('0' + ss).slice(-2);
+}
+
+function calcResponSeconds_(startSec, endSec) {
+  if (startSec === null || endSec === null) return null;
+  let diff = endSec - startSec;
+  if (diff < 0 && (diff + 86400) <= 43200) {
+    diff += 86400;
+  }
+  return diff;
+}
+
+function formatResponDuration_(totalSec) {
+  if (totalSec === null || totalSec === undefined || isNaN(totalSec) || totalSec < 0) return '';
+  const secInt = Math.round(totalSec);
+  const mins = Math.floor(secInt / 60);
+  const secs = secInt % 60;
+  const minStr = mins < 10 ? ('0' + mins) : String(mins);
+  const secStr = ('0' + secs).slice(-2);
+  return minStr + ' Menit ' + secStr + ' Detik';
 }
 
 function getRevMap_() {
@@ -420,6 +505,7 @@ function getAllSheetsData(token, clientRevs) {
 
   ensureUsersSheetStructure();
   ensureInventarisSheets();
+  ensureResponTimeSheet();
   const ss = SpreadsheetApp.openById(SHEET_ID);
   const result = {};
   const currentFingerprints = {};
@@ -473,6 +559,9 @@ function getSheetData(sheetName, token) {
   }
   if (sheetName && sheetName.indexOf('INVENTARIS') === 0) {
     ensureInventarisSheets();
+  }
+  if (sheetName === 'RESPON TIME') {
+    ensureResponTimeSheet();
   }
   const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(sheetName);
   if (!sheet) throw new Error('Sheet ' + sheetName + ' tidak ditemukan.');
@@ -557,10 +646,39 @@ function saveData(sheetName, rowData, isUpdate, token) {
     if (sheetName && sheetName.indexOf('INVENTARIS') === 0) {
       ensureInventarisSheets();
     }
+    if (sheetName === 'RESPON TIME') {
+      ensureResponTimeSheet();
+    }
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(sheetName);
     if (!sheet) throw new Error('Sheet ' + sheetName + ' tidak ditemukan.');
 
     const cleanRowData = sanitizeRowData_(rowData);
+
+    // Validasi & kalkulasi otomatis durasi khusus sheet RESPON TIME (format: XX Menit YY Detik dari Jam Datang)
+    if (sheetName === 'RESPON TIME') {
+      const tgl = (cleanRowData[2] || '').toString().trim();
+      const tDatang = parseTimeToSeconds_(cleanRowData[3]);
+      const tPerawat = parseTimeToSeconds_(cleanRowData[4]);
+      const tTriage = parseTimeToSeconds_(cleanRowData[5]);
+      const tDokter = parseTimeToSeconds_(cleanRowData[6]);
+      if (!tgl) throw new Error('Tanggal Respon Time wajib diisi.');
+      if (tDatang === null || tPerawat === null || tTriage === null || tDokter === null) {
+        throw new Error('Seluruh kolom jam (Jam Datang, Perawat/POS/Satpam, Dokter Triage, Dokter IGD) wajib diisi dengan format HH:MM:SS.');
+      }
+      const d1 = calcResponSeconds_(tDatang, tPerawat);
+      const d2 = calcResponSeconds_(tDatang, tTriage);
+      const d3 = calcResponSeconds_(tDatang, tDokter);
+      if (d1 < 0) throw new Error('Jam Diterima Perawat/POS/Satpam tidak boleh lebih awal dari Jam Datang.');
+      if (d2 < d1) throw new Error('Jam Diperiksa Dokter Triage tidak boleh lebih awal dari Jam Diterima Perawat/POS/Satpam.');
+      if (d3 < d2) throw new Error('Jam Diperiksa Dokter IGD tidak boleh lebih awal dari Jam Diperiksa Dokter Triage.');
+      cleanRowData[3] = normalizeTimeHHMMSS_(cleanRowData[3]);
+      cleanRowData[4] = normalizeTimeHHMMSS_(cleanRowData[4]);
+      cleanRowData[5] = normalizeTimeHHMMSS_(cleanRowData[5]);
+      cleanRowData[6] = normalizeTimeHHMMSS_(cleanRowData[6]);
+      cleanRowData[7] = formatResponDuration_(d1);
+      cleanRowData[8] = formatResponDuration_(d2);
+      cleanRowData[9] = formatResponDuration_(d3);
+    }
 
     if (!isUpdate) {
       // Validasi urutan shift & keunikan khusus sheet KUNJUNGAN (TANGGAL + SHIFT + KATEGORI PASIEN)

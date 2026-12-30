@@ -26,9 +26,9 @@ Instalasi Gawat Darurat (IGD) RSUD Subang memerlukan sistem digital terpusat, ce
 
 | Role | Kredensial / Metode Auth | Hak Akses & Kemampuan Sistem |
 | :--- | :--- | :--- |
-| **Super Admin** | Akun utama (`admin`) atau user dengan peran `Super Admin` di sheet `USERS`. | - Akses penuh ke seluruh menu (Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Users, Inventaris, Setting).<br>- Pengelolaan pengguna (CRUD Users) & Setting khusus (Slideshow, Running Text).<br>- Tambah, Ubah, Hapus data dan Ekspor di semua modul. |
-| **Admin / Petugas IGD** | Login via Nama Pengguna & Password yang terdaftar pada sheet database `USERS`. | - Akses default ke semua menu kecuali Users dan Setting (`Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Inventaris`).<br>- Tambah data (Create), Ubah data (Update), dan Hapus data (Delete).<br>- Ekspor data Excel (.xlsx) di semua modul yang diotorisasi.<br>- Ekspor Dokumen Word (.docx) pada modul Retensi. |
-| **User / Petugas Klinis** | Login via Nama Pengguna & Password yang terdaftar pada sheet database `USERS`. | - Akses ke menu yang diotorisasikan (default: `Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri`).<br>- Hak Akses Penuh: Tambah data (Create), Ubah data (Update), dan Hapus data (Delete).<br>- Ekspor data Excel (.xlsx) di semua modul yang diotorisasi.<br>- Ekspor Dokumen Word (.docx) pada modul Retensi.<br>- Akun login instan `visitor / 127` telah dihapus secara permanen. |
+| **Super Admin** | Akun utama (`admin`) atau user dengan peran `Super Admin` di sheet `USERS`. | - Akses penuh ke seluruh menu (Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Inventaris, Respon Time, Users, Setting).<br>- Pengelolaan pengguna (CRUD Users) & Setting khusus (Slideshow, Running Text).<br>- Tambah, Ubah, Hapus data dan Ekspor di semua modul. |
+| **Admin / Petugas IGD** | Login via Nama Pengguna & Password yang terdaftar pada sheet database `USERS`. | - Akses default ke semua menu kecuali Users dan Setting (`Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Inventaris, Respon Time`).<br>- Tambah data (Create), Ubah data (Update), dan Hapus data (Delete).<br>- Ekspor data Excel (.xlsx) di semua modul yang diotorisasi.<br>- Ekspor Dokumen Word (.docx) pada modul Retensi. |
+| **User / Petugas Klinis** | Login via Nama Pengguna & Password yang terdaftar pada sheet database `USERS`. | - Akses ke menu yang diotorisasikan (default: `Beranda, Kunjungan, Life Saving, KLB, Retensi, Idul Fitri, Respon Time`).<br>- Hak Akses Penuh: Tambah data (Create), Ubah data (Update), dan Hapus data (Delete).<br>- Ekspor data Excel (.xlsx) di semua modul yang diotorisasi.<br>- Ekspor Dokumen Word (.docx) pada modul Retensi.<br>- Akun login instan `visitor / 127` telah dihapus secara permanen. |
 
 ---
 
@@ -179,6 +179,17 @@ Form pengisian menggunakan sistem navigasi bertahap untuk menjaga fokus pengisia
 - **Download Inventaris:** Fasilitas unduh kompilasi berkas Excel gabungan untuk pelaporan aset berkala ke bagian logistik/sarana rumah sakit.
 - **Hak Akses & Otorisasi:** Dapat diakses oleh Super Admin dan Admin yang memiliki kunci otorisasi 'Inventaris' pada kolom OTORISASI (otomatis aktif secara default untuk Admin baru/lama, dan disembunyikan untuk Visitor).
 
+### 5.8B Modul Respon Time Pelayanan IGD
+- **Posisi Menu:** Terletak di sidebar tepat di bawah menu **Inventaris** (sebelum menu **Users**).
+- **Fungsi:** Pencatatan waktu tanggap (Respon Time) pelayanan pasien baru IGD RSUD Subang berdasarkan standar form Respon Time IGD:
+  1. **Tanggal** & **Jam Datang** (*Jam saat Pasien IGD Turun dari Mobil*).
+  2. **Jam Diterima Perawat/POS/Satpam** (*Jam saat Pasien di Terima Oleh Perawat/POS/Satpam*).
+  3. **Jam Diperiksa Dokter Triage** (*Jam saat Pasien di Periksa Oleh Dokter Triage*).
+  4. **Jam Diperiksa Dokter IGD** (*Jam saat Pasien di Periksa Oleh Dokter IGD*).
+- **Kalkulasi Durasi Otomatis (`XX Menit YY Detik` dari Jam Datang):** Input jam mendukung presisi detik (`HH:MM:SS`) dan menghitung real-time durasi respon time berformat `02 Menit 04 Detik` untuk ketiga tahap (mendukung lintas tengah malam) beserta validasi kronologis berurutan (`Jam Datang <= Perawat/POS/Satpam <= Dokter Triage <= Dokter IGD`) di client, mock engine, dan server (`Kode.gs`).
+- **Dashboard Summary Cards & Ekspor:** Menampilkan 4 kartu ringkasan: 3 kartu per tahap (Rata-rata, Tercepat, Terlama, jumlah & persentase `≤ 5 Menit` serta `> 5 Menit`, Total Sampel) dan 1 kartu **Target Inputan Bulanan** (jumlah & persentase capaian terhadap target **70 inputan/bulan** beserta progress bar & sisa target), filter Tahun/Bulan/Cari, serta ekspor Excel (.xlsx).
+- **Hak Akses:** Tersedia default untuk seluruh peran terotorisasi (Super Admin, Admin, dan User/Visitor) dan dapat dikonfigurasi pada checkbox Otorisasi di menu Users.
+
 ### 5.9 Modul Setting (Slideshow, Running Text, & Backup Database)
 - **Menu Setting:** Terletak di sidebar di bawah menu Users dengan tiga sub menu:
   - **Slideshow:** Mengelola foto slideshow Beranda dengan kuota tepat 9 foto dan standar dimensi 440 × 320 px.
@@ -212,7 +223,7 @@ Form pengisian menggunakan sistem navigasi bertahap untuk menjaga fokus pengisia
 | 3 | PASSWORD | Text (Password) |
 | 4 | HAK AKSES | Text (`Super Admin` / `Admin` / `Visitor`) |
 | 5 | Email | Text (Email Pengguna) |
-| 6 | OTORISASI | Text (Comma-separated daftar menu. Default Super Admin: Semua menu + Setting; Admin: Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris; User/Visitor: Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri) |
+| 6 | OTORISASI | Text (Comma-separated daftar menu. Default Super Admin: Semua menu + Setting; Admin: Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Inventaris,Respon Time; User/Visitor: Beranda,Kunjungan,Life Saving,KLB,Retensi,Idul Fitri,Respon Time) |
 
 ### 6.2 Sheet `KUNJUNGAN` (63 Kolom Terstandarisasi)
 1. NO
@@ -290,6 +301,9 @@ Form pengisian menggunakan sistem navigasi bertahap untuk menjaga fokus pengisia
 
 ### 6.6 Sheet `IDUL FITRI`
 1. NO | 2. ID | 3. TAHUN | 4. TANGGAL MASUK | 5. JAM MASUK | 6. CM | 7. NAMA PASIEN | 8. JENIS KELAMIN | 9. UMUR | 10. ALAMAT LENGKAP | 11. KEADAAN UMUM | 12. DIAGNOSA | 13. TANGGAL KELUAR | 14. JAM KELUAR | 15. KETERANGAN
+
+### 6.7 Sheet `RESPON TIME` (10 Kolom Terstandarisasi, Auto-Created)
+1. NO | 2. ID | 3. TANGGAL | 4. JAM DATANG | 5. JAM DITERIMA PERAWAT/POS/SATPAM | 6. JAM DIPERIKSA DOKTER TRIAGE | 7. JAM DIPERIKSA DOKTER IGD | 8. RESPON PERAWAT/POS/SATPAM | 9. RESPON DOKTER TRIAGE | 10. RESPON DOKTER IGD
 
 ---
 
