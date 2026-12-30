@@ -70,7 +70,8 @@
 
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
     
-    body { background: var(--tosca-gradient); color: var(--text-main); height: 100vh; overflow: hidden; }
+    html, body { height: 100vh; height: 100dvh; max-width: 100%; overflow: hidden; }
+    body { background: var(--tosca-gradient); color: var(--text-main); -webkit-text-size-adjust: 100%; }
 
     /* Aksesibilitas Indikator Fokus */
     :focus-visible {
@@ -105,7 +106,7 @@
     #login-container {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: var(--tosca-gradient); z-index: 9000; display: none;
-      justify-content: center; align-items: center;
+      justify-content: center; align-items: center; overflow-y: auto; padding: 16px;
     }
     .login-card {
       background: var(--bg-card); padding: 40px; border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.2);
@@ -144,19 +145,25 @@
     /* ==========================================
        4. LAYOUT UTAMA (HEADER & SIDEBAR)
        ========================================== */
-    #app-container { display: none; height: 100vh; flex-direction: column; }
+    #app-container { display: none; height: 100vh; height: 100dvh; flex-direction: column; overflow: hidden; }
     
-    header { background: var(--bg-card); height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 10; }
-    .header-left { display: flex; align-items: center; gap: 15px; }
-    .header-left img { width: 50px; height: 50px; border-radius: 50%; }
-    .header-titles h2 { font-size: 1.2rem; color: var(--tosca-dark); margin: 0; }
+    header { background: var(--bg-card); height: 70px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 20; gap: 12px; }
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .header-menu-btn { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; background: var(--tosca-dark); color: #ffffff; border: none; border-radius: 8px; font-size: 1.25rem; cursor: pointer; transition: 0.2s; }
+    .header-menu-btn:hover { background: #004d40; }
+    .header-menu-btn:active { transform: scale(0.94); }
+    .header-left img { width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0; }
+    .header-titles { min-width: 0; }
+    .header-titles h2 { font-size: 1.2rem; color: var(--tosca-dark); margin: 0; line-height: 1.25; }
     .header-titles p { font-size: 0.8rem; color: #546e7a; margin: 0; font-style: italic; }
-    .header-right { text-align: right; color: var(--tosca-dark); font-weight: bold; }
+    .header-right { text-align: right; color: var(--tosca-dark); font-weight: bold; flex-shrink: 0; font-size: 0.92rem; }
     
-    .main-body { display: flex; flex: 1; overflow: hidden; }
+    .main-body { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; position: relative; }
     
-    .sidebar { width: var(--sidebar-width); background: var(--bg-card); border-right: 1px solid #b2dfdb; transition: 0.3s; display: flex; flex-direction: column; overflow-y: auto; }
-    .sidebar.hidden { width: 0; overflow: hidden; visibility: hidden; }
+    #sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 35, 30, 0.45); backdrop-filter: blur(2px); z-index: 1040; }
+    #sidebar-backdrop.active { display: block; }
+    .sidebar { width: var(--sidebar-width); flex-shrink: 0; background: var(--bg-card); border-right: 1px solid #b2dfdb; transition: width 0.25s ease, transform 0.25s ease; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .sidebar.hidden { width: 0; overflow: hidden; visibility: hidden; border-right: none; }
     .menu-item { padding: 15px 20px; cursor: pointer; border-bottom: 1px solid #e0f2f1; transition: 0.2s; font-weight: 600; color: #455a64; user-select: none; }
     .menu-item:hover, .menu-item.active { background: #b2dfdb; color: var(--tosca-dark); border-left: 5px solid var(--tosca-dark); }
     .menu-item:active { background: #80cbc4; }
@@ -170,7 +177,7 @@
     .btn-toggle { background: var(--tosca-dark); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; width: 100%; transition: 0.2s; }
     .btn-toggle:active { transform: scale(0.9); }
 
-    .content-area { flex: 1; padding: 20px; overflow-y: auto; position: relative; }
+    .content-area { flex: 1; min-width: 0; min-height: 0; padding: 20px; overflow-y: auto; overflow-x: hidden; position: relative; -webkit-overflow-scrolling: touch; }
     
     /* ==========================================
        5. SLIDESHOW (BERANDA)
@@ -480,7 +487,7 @@
     .summary-card h4 { margin-top: 0; margin-bottom: 10px; color: var(--tosca-dark); font-size: 0.9rem; border-bottom: 1px solid #e0f2f1; padding-bottom: 5px; text-transform: uppercase; }
     .summary-item { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; color: #455a64; }
 
-    .table-container { background: var(--bg-card); border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: auto; max-height: calc(100vh - 220px); }
+    .table-container { background: var(--bg-card); border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: auto; max-height: calc(100vh - 220px); max-height: calc(100dvh - 220px); -webkit-overflow-scrolling: touch; width: 100%; }
     table { width: 100%; border-collapse: collapse; white-space: nowrap; }
     th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0f2f1; }
     th { background: #b2dfdb; color: #004d40; position: sticky; top: 0; z-index: 2; font-weight: bold; }
@@ -543,6 +550,24 @@
     .form-group-modal label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 5px; color: #455a64; }
     .form-group-modal input, .form-group-modal select, .form-group-modal textarea { width: 100%; padding: 8px; border: 1px solid #b2dfdb; border-radius: 5px; outline: none; }
     .form-group-modal input[readonly] { background: #eceff1; color: #78909c; cursor: not-allowed; }
+    .time24-wrap { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; }
+    .time24-wrap .time24-input { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; letter-spacing: 0.04em; }
+    .time24-wrap .time24-input.invalid { border-color: #ef5350 !important; background: #fff5f5; }
+    .time24-btn { flex: 0 0 auto; width: 38px; height: 36px; border: 1px solid #80cbc4; border-radius: 6px; background: #e0f2f1; color: var(--tosca-dark); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; transition: 0.15s; padding: 0; }
+    .time24-btn:hover { background: #b2dfdb; }
+    .time24-popover { position: absolute; top: calc(100% + 6px); left: 0; z-index: 1200; min-width: 245px; max-width: 100%; background: #ffffff; border: 1px solid #80cbc4; border-radius: 10px; box-shadow: 0 10px 26px rgba(0, 77, 64, 0.22); padding: 10px 12px; }
+    .time24-popover-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 700; color: var(--tosca-dark); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e0f2f1; }
+    .time24-popover-close { background: none; border: none; color: #78909c; font-size: 1rem; cursor: pointer; padding: 0 4px; line-height: 1; }
+    .time24-popover-close:hover { color: #c62828; }
+    .time24-popover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .time24-popover-col label { display: block; font-size: 0.72rem; font-weight: 700; color: #546e7a; margin-bottom: 3px; text-align: center; }
+    .time24-popover-col select { width: 100%; padding: 6px 4px; border: 1px solid #b2dfdb; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; text-align: center; background: #f8fdfc; }
+    .time24-popover-actions { display: flex; justify-content: space-between; gap: 6px; }
+    .time24-popover-actions button { flex: 1; padding: 6px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: none; }
+    .time24-act-now { background: #e0f2f1; color: var(--tosca-dark); border: 1px solid #80cbc4 !important; }
+    .time24-act-now:hover { background: #b2dfdb; }
+    .time24-act-apply { background: var(--tosca-dark); color: #ffffff; }
+    .time24-act-apply:hover { background: #004d40; }
     
     .group-header { 
       grid-column: 1 / -1; 
@@ -564,7 +589,7 @@
       margin-top: 15px;
     }
 
-    .modal-footer { margin-top: 25px; padding-top: 15px; border-top: 2px solid #b2dfdb; text-align: right; }
+    .modal-footer { margin-top: 25px; padding-top: 15px; border-top: 2px solid #b2dfdb; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
     /* ==========================================
        MODAL KONFIRMASI PERINGATAN (REFERENSI IMAGE 1)
@@ -734,89 +759,232 @@
       transform: scale(0.95);
     }
 
-    @media (max-width: 768px) {
-      /* Header Adjustments */
-      header { height: auto; min-height: 70px; flex-wrap: wrap; padding: 10px; justify-content: center; gap: 10px; }
-      .header-left { width: 100%; justify-content: center; margin-bottom: 0; }
-      .header-left img { width: 45px; height: 45px; }
-      .header-titles h2 { font-size: 1.1rem; text-align: center; }
+    /* ==========================================
+       RESPONSIVE BREAKPOINTS (PC, LAPTOP, TABLET, HP)
+       ========================================== */
+
+    /* PC / Monitor Besar (>= 1440px) */
+    @media (min-width: 1440px) {
+      .content-area { padding: 24px 28px; }
+      .slideshow-card { height: 420px; max-height: 52vh; }
+      .modal-content { max-width: 1180px; }
+    }
+
+    /* Laptop (1025px - 1279px) */
+    @media (max-width: 1279px) and (min-width: 1025px) {
+      :root { --sidebar-width: 224px; }
+      .content-area { padding: 16px; }
+      header { padding: 0 16px; }
+      .header-titles h2 { font-size: 1.12rem; }
+      .header-right { font-size: 0.86rem; }
+      th, td { padding: 10px 12px; font-size: 0.9rem; }
+      .menu-item { padding: 13px 16px; font-size: 0.93rem; }
+    }
+
+    /* Tablet & HP (<= 1024px): Sidebar menjadi Slide-Over Drawer dengan Backdrop */
+    @media (max-width: 1024px) {
+      .header-menu-btn { display: inline-flex; }
+      #show-sidebar-btn { display: none !important; }
+
+      header { height: auto; min-height: 60px; padding: 8px 14px; }
+      .header-left img { width: 40px; height: 40px; }
+      .header-titles h2 { font-size: 1.08rem; }
       .header-titles p { display: none; }
-      .header-right { width: 100%; text-align: center; font-size: 0.85rem; padding-top: 5px; border-top: 1px solid #e0f2f1; }
-      
-      /* Sidebar & Overlay */
-      .sidebar { position: absolute; height: 100%; z-index: 105; box-shadow: 2px 0 15px rgba(0,0,0,0.3); }
-      
-      /* Floating Action Button (FAB) for Sidebar Toggle */
-      #show-sidebar-btn { 
-        top: auto !important; 
-        bottom: 20px !important; 
-        right: 20px !important; 
-        left: auto !important; 
-        border-radius: 50% !important; 
-        width: 55px !important; 
-        height: 55px !important; 
-        font-size: 1.5rem !important; 
-        box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
-        padding: 0 !important;
-        text-align: center;
-        line-height: 55px;
-        z-index: 110 !important;
+      .header-right { font-size: 0.84rem; }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(82vw, 275px);
+        max-width: 275px;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 1050;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.28);
+        transform: translateX(0);
+        visibility: visible;
+        border-right: 1px solid #b2dfdb;
       }
-      
+      .sidebar.hidden {
+        width: min(82vw, 275px);
+        transform: translateX(-105%);
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .content-area { padding: 14px; }
+      #view-DownloadInventaris, #view-Slideshow, #view-RunningText, #view-BackupDatabase { padding: 0 !important; }
+      .setting-view-card { padding: 20px 16px !important; }
+      .backup-table-wrap { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+
+      #global-filter-box, #klb-filter-box, #idulfitri-filter-box, #inventaris-filter-box { gap: 10px; padding: 12px; }
+      .filter-group[style*="border-left"] { border-left: none !important; padding-left: 0 !important; }
+      .crud-header { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
+
+      .table-container { max-height: calc(100dvh - 210px); }
+      th, td { padding: 10px 12px; font-size: 0.88rem; }
+
+      /* Sticky Kolom Kunjungan Tablet */
+      table.table-kunjungan .sticky-aksi { width: 78px; min-width: 78px; max-width: 78px; }
+      .sticky-kunjungan-tgl { left: 78px; width: 120px; min-width: 120px; max-width: 120px; }
+      .sticky-kunjungan-shift { left: 198px; width: 70px; min-width: 70px; max-width: 70px; }
+
+      .modal-content { width: 95%; max-height: 90dvh; padding: 20px 16px; }
+    }
+
+    /* Tablet Portrait & HP Besar (<= 768px) */
+    @media (max-width: 768px) {
+      header { flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
+      .header-left { width: 100%; justify-content: flex-start; gap: 10px; }
+      .header-left img { width: 36px; height: 36px; }
+      .header-titles h2 { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .header-right {
+        width: 100%;
+        text-align: left;
+        font-size: 0.78rem;
+        padding: 4px 8px;
+        background: #e0f2f1;
+        border-radius: 6px;
+        color: #004d40;
+      }
+
       /* CRUD Header & Actions */
-      .crud-header { flex-direction: column; align-items: flex-start; gap: 15px; padding: 15px; }
-      .crud-header > div { width: 100%; display: flex; flex-wrap: wrap !important; gap: 10px; }
-      .btn-action, .btn-export { margin-right: 0 !important; flex: 1; min-width: 130px; padding: 10px; text-align: center; }
-      
-      /* Filters */
-      #global-filter-box, #klb-filter-box, #idulfitri-filter-box { flex-direction: column; align-items: stretch; gap: 12px; }
-      .filter-group { flex-direction: column; align-items: flex-start; width: 100%; gap: 6px; }
-      .filter-group select, .filter-group input { width: 100%; font-size: 0.95rem; padding: 10px; }
-      .btn-filter { width: 100%; padding: 12px; font-size: 1rem; }
-      .filter-group[style*="border-left"] { border-left: none !important; padding-left: 0 !important; border-top: 1px dashed #b2dfdb; padding-top: 12px; }
-      
+      .crud-header { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+      .crud-header > div { width: 100%; display: flex; flex-wrap: wrap !important; gap: 8px; }
+      .btn-action, .btn-export { margin-right: 0 !important; flex: 1 1 140px; padding: 10px 12px; text-align: center; justify-content: center; }
+
+      /* Filters (termasuk Inventaris) */
+      #global-filter-box, #klb-filter-box, #idulfitri-filter-box, #inventaris-filter-box {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .filter-group { flex-direction: column; align-items: stretch; width: 100%; gap: 5px; font-size: 0.86rem; }
+      .filter-group select, .filter-group input { width: 100% !important; font-size: 0.95rem; padding: 9px 10px; }
+      .btn-filter { width: 100%; padding: 10px 12px; font-size: 0.92rem; }
+      .filter-group[style*="border-left"] { border-top: 1px dashed #b2dfdb; padding-top: 10px; }
+      #sync-status { margin-left: 0 !important; text-align: center; width: 100%; }
+
       /* Summary Cards */
-      .summary-card { max-height: none; }
-      
-      /* Table Adjustments */
-      .table-container { max-height: calc(100vh - 200px); }
-      th, td { padding: 10px; font-size: 0.85rem; }
-      .action-cell button { padding: 6px; margin-right: 4px; }
-      .action-cell button svg { width: 18px; height: 18px; }
+      #beranda-summary-container, #klb-summary-cards, #idulfitri-summary-cards, #respontime-summary-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+      .summary-card { max-height: none; padding: 12px; }
 
-      /* Sticky Kolom Kunjungan Mobile */
-      table.table-kunjungan .sticky-aksi { width: 75px; min-width: 75px; max-width: 75px; }
-      .sticky-kunjungan-tgl { left: 75px; width: 110px; min-width: 110px; max-width: 110px; }
-      .sticky-kunjungan-shift { left: 185px; width: 70px; min-width: 70px; max-width: 70px; }
+      /* Pagination */
+      .pagination-container { flex-direction: column; align-items: stretch; gap: 10px; text-align: center; padding: 10px 12px; }
+      .pagination-controls { justify-content: center; flex-wrap: wrap; gap: 6px; }
+      .page-size-selector { justify-content: center; flex-wrap: wrap; }
 
-      /* Pagination Mobile */
-      .pagination-container { flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
-      .pagination-controls { justify-content: center; flex-wrap: wrap; }
-      .page-size-selector { justify-content: center; }
-      
-      /* Modal Adjustments */
-      .modal-content { padding: 20px 15px; width: 95%; max-height: 90vh; }
-      .form-group-modal label { font-size: 0.85rem; }
+      /* Setting Views */
+      .setting-actions-row { flex-direction: column; align-items: stretch !important; }
+      .setting-actions-row button { width: 100%; margin-left: 0 !important; justify-content: center; }
+
+      /* Wizard & Modals */
+      .form-group-modal label { font-size: 0.84rem; }
       .group-header { font-size: 0.8rem; text-align: center; }
       .kunjungan-tab-btn { font-size: 0.8rem; padding: 8px 10px; }
       .wizard-nav-footer { flex-direction: column; gap: 10px; }
       .wizard-nav-footer button { width: 100%; text-align: center; }
-      
-      /* Confirm Modal Mobile */
-      .confirm-box { padding: 26px 20px 22px; border-radius: 20px; }
-      .confirm-title { font-size: 1.2rem; }
+
+      /* Confirm Modal */
+      .confirm-box { padding: 24px 18px 20px; border-radius: 20px; }
+      .confirm-title { font-size: 1.18rem; }
       .confirm-desc { font-size: 0.88rem; }
       .confirm-btn { padding: 11px 14px; font-size: 0.9rem; }
-      
-      /* Login Fix */
-      .login-card { padding: 30px 20px; width: 95%; }
 
-      /* Toast repositioning on mobile to avoid overlapping FAB */
-      #app-toast { bottom: 90px !important; }
-
-      /* Mobile Touch Targets */
-      .action-cell button { min-height: 38px; min-width: 38px; }
+      /* Touch Targets */
+      .action-cell button { min-height: 38px; min-width: 38px; padding: 6px; margin-right: 4px; }
+      .action-cell button svg { width: 18px; height: 18px; }
       .btn-page { min-height: 38px; min-width: 38px; display: inline-flex; align-items: center; justify-content: center; }
+    }
+
+    /* HP / Smartphone (<= 640px) */
+    @media (max-width: 640px) {
+      .content-area { padding: 10px; }
+
+      /* Splash & Login */
+      #splash-screen img { width: 110px; }
+      #splash-screen h1 { font-size: 1.65rem; text-align: center; padding: 0 16px; }
+      .login-card { padding: 26px 18px; width: 100%; max-width: 380px; }
+
+      /* Running Text Ticker */
+      .running-text-ticker { padding: 5px 10px; font-size: 0.8rem; }
+      .ticker-badge { padding: 2px 7px; font-size: 0.68rem; margin-right: 8px; }
+
+      /* Slideshow Beranda Proporsional 440x320 di HP */
+      .slideshow-card {
+        height: auto;
+        aspect-ratio: 440 / 320;
+        min-height: 185px;
+        max-height: 260px;
+        border-radius: 12px;
+      }
+
+      /* Table Mobile: Bebaskan area scroll Kunjungan dengan hanya menempelkan kolom Aksi */
+      .table-container { max-height: 62dvh; border-radius: 8px; }
+      th, td { padding: 9px 10px; font-size: 0.83rem; }
+      table.table-kunjungan .sticky-aksi { width: 68px; min-width: 68px; max-width: 68px; border-right: 2px solid #80cbc4; }
+      .sticky-kunjungan-tgl,
+      .sticky-kunjungan-shift {
+        position: static !important;
+        left: auto !important;
+        width: auto !important;
+        min-width: auto !important;
+        max-width: none !important;
+        box-shadow: none !important;
+        border-right: 1px solid #e0f2f1 !important;
+      }
+
+      /* Form & Modal HP (Font 16px mencegah auto-zoom iOS Safari) */
+      .modal-content { width: 96%; max-height: 92dvh; padding: 16px 14px; border-radius: 12px; }
+      .modal-header { padding-bottom: 10px; margin-bottom: 14px; }
+      .modal-header h3 { font-size: 1.05rem; }
+      .form-grid { grid-template-columns: 1fr; gap: 10px; }
+      .form-group-modal input,
+      .form-group-modal select,
+      .form-group-modal textarea,
+      .filter-group input,
+      .filter-group select,
+      .form-group input {
+        font-size: 16px;
+        min-height: 40px;
+      }
+      .modal-footer { justify-content: stretch; margin-top: 16px; padding-top: 12px; gap: 8px; }
+      .modal-footer .btn-action { flex: 1 1 120px; padding: 11px 12px; font-size: 0.9rem; }
+
+      /* Popover 24 Jam agar tidak terpotong layar sempit */
+      .time24-popover { left: 0; right: 0; min-width: 0; width: 100%; }
+
+      /* Setting Views HP */
+      .setting-view-card { padding: 16px 12px !important; }
+      .rt-options-grid { grid-template-columns: 1fr !important; }
+      .backup-info-row { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
+      .backup-info-row > span { min-width: 0 !important; }
+      .crop-zoom-row { flex-wrap: wrap !important; gap: 8px !important; }
+      .crop-zoom-row input[type="range"] { min-width: 120px; }
+
+      /* Toast responsif di HP */
+      #app-toast {
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 16px !important;
+        max-width: calc(100vw - 24px) !important;
+        justify-content: space-between;
+        font-size: 0.85rem !important;
+      }
+    }
+
+    /* HP Layar Sangat Kecil (<= 520px) */
+    @media (max-width: 520px) {
+      #beranda-summary-container, #klb-summary-cards, #idulfitri-summary-cards, #respontime-summary-cards {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+      .confirm-actions { flex-direction: column-reverse; gap: 8px; }
     }
 
     /* Aksesibilitas: Kurangi Animasi bagi Pengguna dengan Preferensi Reduced Motion */
@@ -872,6 +1040,7 @@
   <div id="app-container">
     <header>
       <div class="header-left">
+        <button type="button" class="header-menu-btn" id="header-menu-btn" onclick="toggleSidebar()" aria-label="Buka atau tutup menu navigasi">&#9776;</button>
         <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3RxAxKuitMYzC1YOTweb7HurIzOkHzL-fOQ&s" alt="Logo">
         <div class="header-titles">
           <h2>IGD RSUD Subang <span id="mock-badge" style="display:none; font-size:0.65rem; background:#fff3e0; color:#e65100; border:1px solid #ffe0b2; padding:2px 8px; border-radius:10px; vertical-align:middle; font-weight:bold; letter-spacing:0;">MOCK DATA</span></h2>
@@ -890,6 +1059,7 @@
     </div>
 
     <div class="main-body">
+      <div id="sidebar-backdrop" onclick="closeSidebarDrawer()" aria-hidden="true"></div>
       <div class="sidebar" id="sidebar" role="navigation" aria-label="Menu Utama">
         <div class="menu-controls">
           <button class="btn-toggle" id="btn-toggle-sidebar" onclick="toggleSidebar()" aria-label="Sembunyikan menu" style="font-size: 1.2rem;">&#9776;</button>
@@ -1154,7 +1324,7 @@
               <span>📥</span> Download Data Inventaris Lengkap
             </h2>
           </div>
-          <div style="background: #ffffff; border-radius: 12px; padding: 35px 25px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e0f2f1; max-width: 800px; margin: 0 auto; text-align: center;">
+          <div class="setting-view-card" style="background: #ffffff; border-radius: 12px; padding: 35px 25px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e0f2f1; max-width: 800px; margin: 0 auto; text-align: center;">
             <div style="width: 72px; height: 72px; background: #e0f2f1; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: var(--tosca-dark); font-size: 32px;">
               📊
             </div>
@@ -1184,7 +1354,7 @@
             </h2>
             <button type="button" class="close-modal" id="btn-close-slideshow" onclick="closeSlideshowSetting()" style="font-size: 1.8rem; font-weight: bold; cursor: pointer; color: #e53935; background: none; border: none; padding: 2px 8px; border-radius: 6px; line-height: 1;" title="Tutup (Close)">&times;</button>
           </div>
-          <div style="background: #ffffff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e0f2f1; max-width: 900px; margin: 0 auto; position: relative;">
+          <div class="setting-view-card" style="background: #ffffff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e0f2f1; max-width: 900px; margin: 0 auto; position: relative;">
             
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e0f2f1;">
               <div style="display: flex; align-items: center; gap: 15px;">
@@ -1216,7 +1386,7 @@
             <!-- Form Durasi Transisi Slide -->
             <div style="margin-bottom: 30px; background: #fafafa; border: 1px solid #eeeeee; border-radius: 8px; padding: 20px;">
               <h4 style="margin: 0 0 12px; color: #37474f; font-size: 1rem;">⏱️ Kecepatan Transisi Slide</h4>
-              <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+              <div class="setting-actions-row" style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
                 <label style="font-size: 0.9rem; color: #455a64; font-weight: 600;">Durasi per Slide:</label>
                 <select id="setting-slideshow-duration" style="padding: 8px 14px; border: 1px solid #b2dfdb; border-radius: 6px; font-size: 0.9rem; outline: none; background: #ffffff;">
                   <option value="2000">2 Detik (Sangat Cepat)</option>
@@ -1270,7 +1440,7 @@
             </h2>
             <button type="button" class="close-modal" id="btn-close-runningtext" onclick="closeRunningTextSetting()" style="font-size: 1.8rem; font-weight: bold; cursor: pointer; color: #e53935; background: none; border: none; padding: 2px 8px; border-radius: 6px; line-height: 1;" title="Tutup (Close)">&times;</button>
           </div>
-          <div style="background: #ffffff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e0f2f1; max-width: 850px; margin: 0 auto; position: relative;">
+          <div class="setting-view-card" style="background: #ffffff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e0f2f1; max-width: 850px; margin: 0 auto; position: relative;">
             
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e0f2f1;">
               <div style="display: flex; align-items: center; gap: 15px;">
@@ -1319,7 +1489,7 @@
               </div>
 
               <!-- Grid Pilihan Kecepatan & Tema -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+              <div class="rt-options-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                 <div>
                   <label style="display: block; font-weight: 600; font-size: 0.9rem; color: #37474f; margin-bottom: 6px;">⏱️ Kecepatan Bergulir:</label>
                   <select id="setting-runningtext-speed" style="width: 100%; padding: 9px 12px; border: 1px solid #b2dfdb; border-radius: 6px; font-size: 0.9rem; outline: none; background: #ffffff;" onchange="updateRunningTextPreview()">
@@ -1340,7 +1510,7 @@
               </div>
 
               <!-- Tombol Simpan -->
-              <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap;">
+              <div class="setting-actions-row" style="display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap;">
                 <button class="btn-action" onclick="saveRunningTextSetting()" style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.95rem; padding: 11px 24px;">
                   <span>💾</span> Simpan Pengaturan Running Text
                 </button>
@@ -1365,7 +1535,7 @@
             </h2>
             <button type="button" class="close-modal" id="btn-close-backupdb" onclick="closeBackupDatabaseSetting()" style="font-size: 1.8rem; font-weight: bold; cursor: pointer; color: #e53935; background: none; border: none; padding: 2px 8px; border-radius: 6px; line-height: 1;" title="Tutup (Close)">&times;</button>
           </div>
-          <div style="background: #ffffff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e0f2f1; max-width: 900px; margin: 0 auto; position: relative;">
+          <div class="setting-view-card" style="background: #ffffff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e0f2f1; max-width: 900px; margin: 0 auto; position: relative;">
             
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e0f2f1;">
               <div style="display: flex; align-items: center; gap: 15px;">
@@ -1382,22 +1552,22 @@
 
             <!-- Kartu Info Konfigurasi Backup -->
             <div style="background: #f8fafc; border: 1px solid #cfd8dc; border-radius: 10px; padding: 18px 20px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 10px;">
-              <div style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem;">
+              <div class="backup-info-row" style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem;">
                 <span style="font-weight: 600; color: #37474f; min-width: 170px;">📊 Database Sumber:</span>
                 <a href="https://docs.google.com/spreadsheets/d/16abr7-2np5jY5uG6G16fAjDPoFa_4wVUHxVxxsv3PWw/edit?usp=drive_link" target="_blank" rel="noopener" style="color: var(--tosca-dark); text-decoration: underline; font-weight: 600; word-break: break-all;">Spreadsheet Operasional IGD (Buka ↗)</a>
               </div>
-              <div style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem;">
+              <div class="backup-info-row" style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem;">
                 <span style="font-weight: 600; color: #37474f; min-width: 170px;">📁 Folder Tujuan Backup:</span>
                 <a href="https://drive.google.com/drive/folders/1Y7HY4BO5NtEdJ7Y8ds68WJwoeffECKqR?usp=drive_link" target="_blank" rel="noopener" style="color: var(--tosca-dark); text-decoration: underline; font-weight: 600; word-break: break-all;">Google Drive / Backup Database IGD (Buka ↗)</a>
               </div>
-              <div style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem;">
+              <div class="backup-info-row" style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem;">
                 <span style="font-weight: 600; color: #37474f; min-width: 170px;">🏷️ Format Nama File:</span>
                 <code style="background: #eceff1; padding: 3px 8px; border-radius: 4px; font-weight: bold; color: #d84315;">YYYY-MM-DD_Backup Database IGD</code>
               </div>
             </div>
 
             <!-- Tombol Aksi Backup -->
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 28px; flex-wrap: wrap;">
+            <div class="setting-actions-row" style="display: flex; align-items: center; gap: 12px; margin-bottom: 28px; flex-wrap: wrap;">
               <button id="btn-run-backup-db" class="btn-action" onclick="runBackupDatabase()" style="display: inline-flex; align-items: center; gap: 10px; font-size: 0.98rem; padding: 12px 26px;">
                 <span id="backup-spinner" style="display: none;" class="spinner"></span>
                 <span id="backup-btn-icon">🗂️</span>
@@ -1420,7 +1590,7 @@
                 <span id="backup-history-count" style="font-size: 0.85rem; color: #78909c;">Memuat...</span>
               </div>
               
-              <div style="max-height: 380px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px;">
+              <div class="backup-table-wrap" style="max-height: 380px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px;">
                 <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
                   <thead style="position: sticky; top: 0; background: var(--tosca-dark); color: #ffffff; z-index: 2;">
                     <tr>
@@ -1449,7 +1619,7 @@
   <div class="modal" id="modal-slideshow-crop" style="display: none; background: rgba(0, 0, 0, 0.75); z-index: 10005;">
     <div class="modal-content" style="max-width: 580px; padding: 22px; border-radius: 12px; background: #ffffff;">
       <div class="modal-header" style="margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px solid #e0f2f1;">
-        <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="crop-zoom-row" style="display: flex; align-items: center; gap: 10px;">
           <div style="width: 36px; height: 36px; background: #e0f2f1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
             ✂️
           </div>
@@ -1473,7 +1643,7 @@
 
       <!-- Kontrol Zoom & Reset -->
       <div style="margin-top: 14px; background: #f8faf9; padding: 10px 14px; border-radius: 8px; border: 1px solid #e0f2f1;">
-        <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="crop-zoom-row" style="display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 0.85rem; font-weight: 600; color: #37474f; min-width: 45px;">Zoom:</span>
           <button type="button" class="btn-filter" id="btn-crop-zoom-out" onclick="adjustCropZoom(-0.1)" style="padding: 4px 9px; font-weight: bold; font-size: 0.82rem;" title="Perkecil">🔍 -</button>
           <input type="range" id="crop-zoom-slider" min="1" max="3" step="0.01" value="1" style="flex: 1; cursor: pointer; accent-color: var(--tosca-dark);" oninput="onCropZoomSliderChange(this.value)">
@@ -2040,12 +2210,11 @@
               if (sheetName === 'RESPON TIME') {
                 const parseSec = (v) => {
                   if (!v) return null;
-                  const m = String(v).trim().replace(/\./g, ':').match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+                  const s = String(v).trim().replace(/\./g, ':');
+                  if (/AM|PM/i.test(s)) return null;
+                  const m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
                   if (!m) return null;
-                  let h = parseInt(m[1], 10), mn = parseInt(m[2], 10), sc = m[3] !== undefined ? parseInt(m[3], 10) : 0;
-                  const ap = m[4] ? m[4].toUpperCase() : '';
-                  if (ap === 'PM' && h < 12) h += 12;
-                  if (ap === 'AM' && h === 12) h = 0;
+                  const h = parseInt(m[1], 10), mn = parseInt(m[2], 10), sc = m[3] !== undefined ? parseInt(m[3], 10) : 0;
                   if (h < 0 || h > 23 || mn < 0 || mn > 59 || sc < 0 || sc > 59) return null;
                   return h * 3600 + mn * 60 + sc;
                 };
@@ -2066,7 +2235,7 @@
                 const t0 = parseSec(rowData[3]), t1 = parseSec(rowData[4]), t2 = parseSec(rowData[5]), t3 = parseSec(rowData[6]);
                 if (!tgl) throw new Error('Tanggal Respon Time wajib diisi.');
                 if (t0 === null || t1 === null || t2 === null || t3 === null) {
-                  throw new Error('Seluruh kolom jam wajib diisi dengan format HH:MM:SS.');
+                  throw new Error('Seluruh kolom jam wajib diisi dengan format 24 Jam HH:MM:SS (00:00:00 - 23:59:59).');
                 }
                 const d1 = calcDiff(t0, t1), d2 = calcDiff(t0, t2), d3 = calcDiff(t0, t3);
                 if (d1 < 0) throw new Error('Jam Diterima Perawat/POS/Satpam tidak boleh lebih awal dari Jam Datang.');
@@ -3194,11 +3363,8 @@
       initSidebarKeyboardNav();
       initRunningText();
 
-      // Auto hide sidebar on mobile at startup to prevent overlap issue
-      if (window.innerWidth <= 768) {
-        document.getElementById('sidebar').classList.add('hidden');
-        document.getElementById('show-sidebar-btn').style.display = 'block';
-      }
+      // Sinkronkan state sidebar responsif (HP/Tablet drawer vs Laptop/PC docked)
+      syncResponsiveSidebar(true);
       
       const lastMenu = localStorage.getItem('rsud_menu') || sessionStorage.getItem('rsud_menu') || 'Beranda';
       const allowed = getStoredMenus();
@@ -3208,10 +3374,74 @@
       navigate(targetMenu);
     }
 
+    let __lastIsDrawerViewport = null;
+    function isDrawerViewport() {
+      return window.innerWidth <= 1024;
+    }
+
+    function updateSidebarBackdrop() {
+      const s = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (!s || !bd) return;
+      if (isDrawerViewport() && !s.classList.contains('hidden')) {
+        bd.classList.add('active');
+      } else {
+        bd.classList.remove('active');
+      }
+    }
+
+    function closeSidebarDrawer() {
+      const s = document.getElementById('sidebar');
+      const b = document.getElementById('show-sidebar-btn');
+      if (s) s.classList.add('hidden');
+      if (b && !isDrawerViewport()) b.style.display = 'block';
+      updateSidebarBackdrop();
+    }
+
+    function syncResponsiveSidebar(isInitial) {
+      const s = document.getElementById('sidebar');
+      const b = document.getElementById('show-sidebar-btn');
+      if (!s || !b) return;
+      const drawer = isDrawerViewport();
+      if (isInitial || __lastIsDrawerViewport !== drawer) {
+        __lastIsDrawerViewport = drawer;
+        if (drawer) {
+          s.classList.add('hidden');
+          b.style.display = 'none';
+        } else {
+          s.classList.remove('hidden');
+          b.style.display = 'none';
+        }
+      }
+      updateSidebarBackdrop();
+    }
+
+    if (!window.__responsiveSidebarBound) {
+      window.__responsiveSidebarBound = true;
+      window.addEventListener('resize', function() {
+        syncResponsiveSidebar(false);
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isDrawerViewport()) {
+          const s = document.getElementById('sidebar');
+          if (s && !s.classList.contains('hidden')) {
+            closeSidebarDrawer();
+          }
+        }
+      });
+    }
+
     function toggleSidebar() {
       const s = document.getElementById('sidebar'), b = document.getElementById('show-sidebar-btn');
-      if (s.classList.contains('hidden')) { s.classList.remove('hidden'); b.style.display = 'none'; }
-      else { s.classList.add('hidden'); b.style.display = 'block'; }
+      if (!s || !b) return;
+      if (s.classList.contains('hidden')) {
+        s.classList.remove('hidden');
+        b.style.display = 'none';
+      } else {
+        s.classList.add('hidden');
+        b.style.display = isDrawerViewport() ? 'none' : 'block';
+      }
+      updateSidebarBackdrop();
     }
 
     function toggleSubmenu(id) {
@@ -3323,10 +3553,9 @@
         });
       }
       
-      // Auto hide sidebar on mobile after navigating
-      if (window.innerWidth <= 768) {
-        document.getElementById('sidebar').classList.add('hidden');
-        document.getElementById('show-sidebar-btn').style.display = 'block';
+      // Auto hide sidebar drawer on mobile & tablet after navigating
+      if (isDrawerViewport()) {
+        closeSidebarDrawer();
       }
       
       const viewBeranda = document.getElementById('view-Beranda');
@@ -5196,6 +5425,10 @@
                  if(!isNaN(d.getTime())) val = d.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
                } catch(e){}
             }
+            if(col.t === 'time' && val) {
+               const normT = normalizeTimeHHMMSS(val);
+               if (normT) val = normT;
+            }
             if (currentMenu === 'Retensi' && col.t === 'textarea') {
               td.style.whiteSpace = 'pre-wrap';
               td.style.minWidth = '200px';
@@ -6069,7 +6302,20 @@
                 if (!rowStr.includes(fSearch)) matchExtra = false;
               }
             }
-            if (matchExtra) filteredData.push(dataRaw[i]);
+            if (matchExtra) {
+              if (menuKey === 'Respon Time') {
+                const rowCopy = dataRaw[i].slice();
+                for (let c = 3; c <= 6; c++) {
+                  if (rowCopy[c]) {
+                    const normT = normalizeTimeHHMMSS(rowCopy[c]);
+                    if (normT) rowCopy[c] = normT;
+                  }
+                }
+                filteredData.push(rowCopy);
+              } else {
+                filteredData.push(dataRaw[i]);
+              }
+            }
         }
       }
 
@@ -6635,7 +6881,25 @@
             input = document.createElement('input');
             if (col.t === 'number') { input.type = 'number'; input.min = '0'; input.step = '1'; }
             else if (col.t === 'date') input.type = 'date';
-            else if (col.t === 'time') { input.type = 'time'; input.step = '1'; }
+            else if (col.t === 'time') {
+              input.type = 'text';
+              input.className = 'time24-input';
+              input.inputMode = 'numeric';
+              input.maxLength = 8;
+              input.placeholder = 'HH:MM:SS (24 Jam)';
+              input.autocomplete = 'off';
+              wrapBox = document.createElement('div');
+              wrapBox.className = 'time24-wrap';
+              const pickerBtn = document.createElement('button');
+              pickerBtn.type = 'button';
+              pickerBtn.className = 'time24-btn';
+              pickerBtn.title = 'Pilih Jam Format 24 Jam (00:00:00 – 23:59:59)';
+              pickerBtn.setAttribute('aria-label', 'Pilih Jam Format 24 Jam');
+              pickerBtn.innerText = '🕒';
+              wrapBox.appendChild(input);
+              wrapBox.appendChild(pickerBtn);
+              attachTime24InputBehavior(input, pickerBtn, wrapBox);
+            }
             else if (col.t === 'password') input.type = 'password';
             else input.type = 'text';
             if (col.t === 'readonly') input.setAttribute('readonly', true);
@@ -6806,6 +7070,8 @@
           if (col.t === 'checkboxes' && wrapBox) {
             grp.style.gridColumn = '1 / -1';
             grp.appendChild(wrapBox);
+          } else if (col.t === 'time' && wrapBox) {
+            grp.appendChild(wrapBox);
           } else {
             grp.appendChild(input);
           }
@@ -6856,6 +7122,193 @@
     }
 
     // --- HELPER & VALIDASI RESPON TIME ---
+    function parseTime24ToSeconds(val) {
+      if (!val) return null;
+      const s = String(val).trim().replace(/\./g, ':');
+      if (/AM|PM/i.test(s)) return null;
+      const m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (!m) return null;
+      const hh = parseInt(m[1], 10);
+      const mm = parseInt(m[2], 10);
+      const ss = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+      if (isNaN(hh) || isNaN(mm) || isNaN(ss) || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return null;
+      return hh * 3600 + mm * 60 + ss;
+    }
+
+    function normalizeTime24Strict(val) {
+      const totalSec = parseTime24ToSeconds(val);
+      if (totalSec === null) return '';
+      const hh = Math.floor(totalSec / 3600);
+      const mm = Math.floor((totalSec % 3600) / 60);
+      const ss = totalSec % 60;
+      return ('0' + hh).slice(-2) + ':' + ('0' + mm).slice(-2) + ':' + ('0' + ss).slice(-2);
+    }
+
+    function closeAllTime24Popovers() {
+      document.querySelectorAll('.time24-popover').forEach(p => p.remove());
+    }
+
+    if (!window.__time24OutsideClickBound) {
+      window.__time24OutsideClickBound = true;
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.time24-wrap')) {
+          closeAllTime24Popovers();
+        }
+      });
+    }
+
+    function attachTime24InputBehavior(input, btn, wrap) {
+      const updateInvalidState = () => {
+        const raw = (input.value || '').trim();
+        if (!raw) {
+          input.classList.remove('invalid');
+          return;
+        }
+        const ok = parseTime24ToSeconds(raw) !== null;
+        if (ok) input.classList.remove('invalid');
+        else if (raw.length >= 5) input.classList.add('invalid');
+        else input.classList.remove('invalid');
+      };
+
+      input.addEventListener('input', function(e) {
+        const isDeleting = e && e.inputType && e.inputType.indexOf('delete') === 0;
+        let v = String(this.value || '').replace(/\./g, ':').replace(/[^\d:]/g, '');
+        if (!isDeleting && v.indexOf(':') === -1) {
+          const digits = v.replace(/\D/g, '').slice(0, 6);
+          if (digits.length > 4) v = digits.slice(0, 2) + ':' + digits.slice(2, 4) + ':' + digits.slice(4);
+          else if (digits.length > 2) v = digits.slice(0, 2) + ':' + digits.slice(2);
+          else v = digits;
+        } else if (!isDeleting && v.split(':').length === 2 && v.split(':')[1].length > 2) {
+          const [p1, p2] = v.split(':');
+          v = p1.slice(0, 2) + ':' + p2.slice(0, 2) + ':' + p2.slice(2, 4);
+        } else {
+          const parts = v.split(':').slice(0, 3).map(p => p.slice(0, 2));
+          v = parts.join(':').slice(0, 8);
+        }
+        if (this.value !== v) this.value = v;
+        updateInvalidState();
+      });
+
+      input.addEventListener('blur', function() {
+        const raw = (this.value || '').trim();
+        if (!raw) {
+          this.classList.remove('invalid');
+          return;
+        }
+        const norm = normalizeTime24Strict(raw);
+        if (norm) {
+          this.value = norm;
+          this.classList.remove('invalid');
+          this.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          this.classList.add('invalid');
+        }
+      });
+
+      btn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        const existingPop = wrap.querySelector('.time24-popover');
+        if (existingPop) {
+          existingPop.remove();
+          return;
+        }
+        closeAllTime24Popovers();
+
+        const now = new Date();
+        let initH = now.getHours(), initM = now.getMinutes(), initS = now.getSeconds();
+        const curSec = parseTime24ToSeconds(input.value);
+        if (curSec !== null) {
+          initH = Math.floor(curSec / 3600);
+          initM = Math.floor((curSec % 3600) / 60);
+          initS = curSec % 60;
+        }
+
+        const pop = document.createElement('div');
+        pop.className = 'time24-popover';
+        pop.addEventListener('click', e => e.stopPropagation());
+
+        const hdr = document.createElement('div');
+        hdr.className = 'time24-popover-hdr';
+        hdr.innerHTML = '<span>⏰ Format 24 Jam (00–23)</span>';
+        const btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'time24-popover-close';
+        btnClose.innerText = '×';
+        btnClose.title = 'Tutup';
+        btnClose.onclick = () => pop.remove();
+        hdr.appendChild(btnClose);
+        pop.appendChild(hdr);
+
+        const grid = document.createElement('div');
+        grid.className = 'time24-popover-grid';
+
+        const makeSelect = (labelTxt, maxVal, selectedVal) => {
+          const colDiv = document.createElement('div');
+          colDiv.className = 'time24-popover-col';
+          const lbl = document.createElement('label');
+          lbl.innerText = labelTxt;
+          const sel = document.createElement('select');
+          for (let n = 0; n <= maxVal; n++) {
+            const op = document.createElement('option');
+            const sVal = ('0' + n).slice(-2);
+            op.value = sVal;
+            op.innerText = sVal;
+            if (n === selectedVal) op.selected = true;
+            sel.appendChild(op);
+          }
+          colDiv.appendChild(lbl);
+          colDiv.appendChild(sel);
+          return { colDiv, sel };
+        };
+
+        const hObj = makeSelect('Jam (00-23)', 23, initH);
+        const mObj = makeSelect('Menit', 59, initM);
+        const sObj = makeSelect('Detik', 59, initS);
+        grid.appendChild(hObj.colDiv);
+        grid.appendChild(mObj.colDiv);
+        grid.appendChild(sObj.colDiv);
+        pop.appendChild(grid);
+
+        const applySelection = (triggerChange) => {
+          input.value = `${hObj.sel.value}:${mObj.sel.value}:${sObj.sel.value}`;
+          input.classList.remove('invalid');
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          if (triggerChange) input.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+
+        [hObj.sel, mObj.sel, sObj.sel].forEach(sel => {
+          sel.addEventListener('change', () => applySelection(true));
+        });
+
+        const actions = document.createElement('div');
+        actions.className = 'time24-popover-actions';
+        const btnNow = document.createElement('button');
+        btnNow.type = 'button';
+        btnNow.className = 'time24-act-now';
+        btnNow.innerText = '⏱️ Sekarang';
+        btnNow.onclick = () => {
+          const d = new Date();
+          hObj.sel.value = ('0' + d.getHours()).slice(-2);
+          mObj.sel.value = ('0' + d.getMinutes()).slice(-2);
+          sObj.sel.value = ('0' + d.getSeconds()).slice(-2);
+          applySelection(true);
+        };
+        const btnDone = document.createElement('button');
+        btnDone.type = 'button';
+        btnDone.className = 'time24-act-apply';
+        btnDone.innerText = 'Terapkan';
+        btnDone.onclick = () => {
+          applySelection(true);
+          pop.remove();
+        };
+        actions.appendChild(btnNow);
+        actions.appendChild(btnDone);
+        pop.appendChild(actions);
+
+        wrap.appendChild(pop);
+      });
+    }
+
     function parseTimeToSeconds(val) {
       if (!val) return null;
       const s = String(val).trim().replace(/\./g, ':');
@@ -6930,10 +7383,10 @@
       const elRt3 = document.getElementById('inp_9');
       const infoEl = document.getElementById('respontime-calc-info');
 
-      const t0 = elDatang ? parseTimeToSeconds(elDatang.value) : null;
-      const t1 = elPerawat ? parseTimeToSeconds(elPerawat.value) : null;
-      const t2 = elTriage ? parseTimeToSeconds(elTriage.value) : null;
-      const t3 = elDokter ? parseTimeToSeconds(elDokter.value) : null;
+      const t0 = elDatang ? parseTime24ToSeconds(elDatang.value) : null;
+      const t1 = elPerawat ? parseTime24ToSeconds(elPerawat.value) : null;
+      const t2 = elTriage ? parseTime24ToSeconds(elTriage.value) : null;
+      const t3 = elDokter ? parseTime24ToSeconds(elDokter.value) : null;
 
       const d1 = (t0 !== null && t1 !== null) ? calcResponSeconds(t0, t1) : null;
       const d2 = (t0 !== null && t2 !== null) ? calcResponSeconds(t0, t2) : null;
@@ -6962,7 +7415,7 @@
           </div>
         `;
       } else {
-        infoEl.innerHTML = `<div style="padding:8px 12px; border-radius:8px; background:#f5f5f5; border:1px solid #e0e0e0; color:#607d8b; font-size:0.82rem;">ℹ️ Isi Jam Datang dan 3 jam penerimaan/pemeriksaan (Jam:Menit:Detik) untuk menghitung otomatis durasi Respon Time (contoh: 02 Menit 04 Detik).</div>`;
+        infoEl.innerHTML = `<div style="padding:8px 12px; border-radius:8px; background:#f5f5f5; border:1px solid #e0e0e0; color:#607d8b; font-size:0.82rem;">ℹ️ Isi Jam Datang dan 3 jam penerimaan/pemeriksaan dalam <b>format 24 Jam (HH:MM:SS, 00:00:00 – 23:59:59)</b> untuk menghitung otomatis durasi Respon Time (contoh: 02 Menit 04 Detik).</div>`;
       }
     }
 
@@ -6979,31 +7432,36 @@
         if (elTgl) elTgl.focus();
         return false;
       }
-      if (!elDatang || parseTimeToSeconds(elDatang.value) === null) {
-        showToast('⚠️ Jam Datang (saat Pasien IGD turun dari mobil) wajib diisi.');
-        if (elDatang) elDatang.focus();
+      if (!elDatang || parseTime24ToSeconds(elDatang.value) === null) {
+        showToast('⚠️ Jam Datang wajib diisi dengan format 24 Jam HH:MM:SS (00:00:00 - 23:59:59).');
+        if (elDatang) { elDatang.classList.add('invalid'); elDatang.focus(); }
         return false;
       }
-      if (!elPerawat || parseTimeToSeconds(elPerawat.value) === null) {
-        showToast('⚠️ Jam Diterima Oleh Perawat/POS/Satpam wajib diisi.');
-        if (elPerawat) elPerawat.focus();
+      if (!elPerawat || parseTime24ToSeconds(elPerawat.value) === null) {
+        showToast('⚠️ Jam Diterima Oleh Perawat/POS/Satpam wajib diisi dengan format 24 Jam HH:MM:SS.');
+        if (elPerawat) { elPerawat.classList.add('invalid'); elPerawat.focus(); }
         return false;
       }
-      if (!elTriage || parseTimeToSeconds(elTriage.value) === null) {
-        showToast('⚠️ Jam Diperiksa Oleh Dokter Triage wajib diisi.');
-        if (elTriage) elTriage.focus();
+      if (!elTriage || parseTime24ToSeconds(elTriage.value) === null) {
+        showToast('⚠️ Jam Diperiksa Oleh Dokter Triage wajib diisi dengan format 24 Jam HH:MM:SS.');
+        if (elTriage) { elTriage.classList.add('invalid'); elTriage.focus(); }
         return false;
       }
-      if (!elDokter || parseTimeToSeconds(elDokter.value) === null) {
-        showToast('⚠️ Jam Diperiksa Oleh Dokter IGD wajib diisi.');
-        if (elDokter) elDokter.focus();
+      if (!elDokter || parseTime24ToSeconds(elDokter.value) === null) {
+        showToast('⚠️ Jam Diperiksa Oleh Dokter IGD wajib diisi dengan format 24 Jam HH:MM:SS.');
+        if (elDokter) { elDokter.classList.add('invalid'); elDokter.focus(); }
         return false;
       }
 
-      const t0 = parseTimeToSeconds(elDatang.value);
-      const t1 = parseTimeToSeconds(elPerawat.value);
-      const t2 = parseTimeToSeconds(elTriage.value);
-      const t3 = parseTimeToSeconds(elDokter.value);
+      elDatang.value = normalizeTime24Strict(elDatang.value);
+      elPerawat.value = normalizeTime24Strict(elPerawat.value);
+      elTriage.value = normalizeTime24Strict(elTriage.value);
+      elDokter.value = normalizeTime24Strict(elDokter.value);
+
+      const t0 = parseTime24ToSeconds(elDatang.value);
+      const t1 = parseTime24ToSeconds(elPerawat.value);
+      const t2 = parseTime24ToSeconds(elTriage.value);
+      const t3 = parseTime24ToSeconds(elDokter.value);
       const d1 = calcResponSeconds(t0, t1);
       const d2 = calcResponSeconds(t0, t2);
       const d3 = calcResponSeconds(t0, t3);
@@ -7908,6 +8366,9 @@
         }
         if (col.t === 'nominal') {
           val = val ? (parseInt(String(val).replace(/\D/g, ''), 10) || 0) : 0;
+        }
+        if (col.t === 'time') {
+          val = normalizeTime24Strict(val) || normalizeTimeHHMMSS(val) || val;
         }
         if (col.n === 'JUMLAH BARANG / REGISTER') {
           val = !isNaN(Number(val)) ? Math.max(0, Math.floor(Number(val))) : 0;

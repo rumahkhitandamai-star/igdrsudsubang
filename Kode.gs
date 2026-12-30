@@ -402,6 +402,34 @@ function ensureResponTimeSheet() {
   }
 }
 
+function parseTime24ToSeconds_(val) {
+  if (!val) return null;
+  const s = String(val).trim().replace(/\./g, ':');
+  if (/AM|PM/i.test(s)) return null;
+  const m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  if (!m) return null;
+  const hh = parseInt(m[1], 10);
+  const mm = parseInt(m[2], 10);
+  const ss = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+  if (isNaN(hh) || isNaN(mm) || isNaN(ss) || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return null;
+  return hh * 3600 + mm * 60 + ss;
+}
+
+function normalizeResponTimeRows_(vals) {
+  if (!Array.isArray(vals) || vals.length <= 1) return vals;
+  return vals.map(function(row, idx) {
+    if (idx === 0 || !Array.isArray(row)) return row;
+    const out = row.slice();
+    for (let c = 3; c <= 6; c++) {
+      if (out.length > c && out[c]) {
+        const norm = normalizeTimeHHMMSS_(out[c]);
+        if (norm) out[c] = norm;
+      }
+    }
+    return out;
+  });
+}
+
 function parseTimeToSeconds_(val) {
   if (!val) return null;
   const s = String(val).trim().replace(/\./g, ':');
@@ -485,7 +513,10 @@ function readSheetCached_(name, sheet, fingerprint) {
   } catch (e) {}
 
   const vals = sheet.getDataRange().getDisplayValues();
-  const finalVals = (name === 'USERS') ? maskUsersPasswordColumn_(vals) : vals;
+  let finalVals = (name === 'USERS') ? maskUsersPasswordColumn_(vals) : vals;
+  if (name === 'RESPON TIME') {
+    finalVals = normalizeResponTimeRows_(finalVals);
+  }
 
   try {
     const str = JSON.stringify(finalVals);
@@ -654,16 +685,16 @@ function saveData(sheetName, rowData, isUpdate, token) {
 
     const cleanRowData = sanitizeRowData_(rowData);
 
-    // Validasi & kalkulasi otomatis durasi khusus sheet RESPON TIME (format: XX Menit YY Detik dari Jam Datang)
+    // Validasi & kalkulasi otomatis durasi khusus sheet RESPON TIME (format 24 Jam HH:MM:SS & durasi XX Menit YY Detik dari Jam Datang)
     if (sheetName === 'RESPON TIME') {
       const tgl = (cleanRowData[2] || '').toString().trim();
-      const tDatang = parseTimeToSeconds_(cleanRowData[3]);
-      const tPerawat = parseTimeToSeconds_(cleanRowData[4]);
-      const tTriage = parseTimeToSeconds_(cleanRowData[5]);
-      const tDokter = parseTimeToSeconds_(cleanRowData[6]);
+      const tDatang = parseTime24ToSeconds_(cleanRowData[3]);
+      const tPerawat = parseTime24ToSeconds_(cleanRowData[4]);
+      const tTriage = parseTime24ToSeconds_(cleanRowData[5]);
+      const tDokter = parseTime24ToSeconds_(cleanRowData[6]);
       if (!tgl) throw new Error('Tanggal Respon Time wajib diisi.');
       if (tDatang === null || tPerawat === null || tTriage === null || tDokter === null) {
-        throw new Error('Seluruh kolom jam (Jam Datang, Perawat/POS/Satpam, Dokter Triage, Dokter IGD) wajib diisi dengan format HH:MM:SS.');
+        throw new Error('Seluruh kolom jam (Jam Datang, Perawat/POS/Satpam, Dokter Triage, Dokter IGD) wajib diisi dengan format 24 Jam HH:MM:SS (00:00:00 - 23:59:59).');
       }
       const d1 = calcResponSeconds_(tDatang, tPerawat);
       const d2 = calcResponSeconds_(tDatang, tTriage);
@@ -827,7 +858,13 @@ function saveData(sheetName, rowData, isUpdate, token) {
         }
       }
 
-      sheet.appendRow(cleanRowData);
+      if (sheetName === 'RESPON TIME') {
+        const nextRow = sheet.getLastRow() + 1;
+        sheet.getRange(nextRow, 4, 1, 4).setNumberFormat('@');
+        sheet.getRange(nextRow, 1, 1, cleanRowData.length).setValues([cleanRowData]);
+      } else {
+        sheet.appendRow(cleanRowData);
+      }
     } else {
       const displayData = sheet.getDataRange().getDisplayValues();
       const idToFind = String(cleanRowData[1]).trim();
@@ -959,6 +996,9 @@ function saveData(sheetName, rowData, isUpdate, token) {
 
       for (let i = 1; i < displayData.length; i++) {
         if (String(displayData[i][1]).trim() === idToFind) {
+          if (sheetName === 'RESPON TIME') {
+            sheet.getRange(i + 1, 4, 1, 4).setNumberFormat('@');
+          }
           sheet.getRange(i + 1, 1, 1, cleanRowData.length).setValues([cleanRowData]);
           found = true;
           break;
