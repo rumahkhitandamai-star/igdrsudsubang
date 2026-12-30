@@ -1716,6 +1716,20 @@
                   setStorageSheet('USERS', cleaned);
                   return cleaned;
                 }
+                const mockRtMigratedKey = MOCK_STORAGE_PREFIX + 'MIGRATED_RESPON_TIME_AUTH';
+                const idxOto = hdrs.indexOf('OTORISASI');
+                if (idxOto !== -1 && !localStorage.getItem(mockRtMigratedKey)) {
+                  let changed = false;
+                  for (let r = 1; r < parsed.length; r++) {
+                    const curOto = (parsed[r][idxOto] || '').toString().trim();
+                    if (curOto && curOto.toLowerCase().indexOf('respon time') === -1) {
+                      parsed[r][idxOto] = curOto + ',Respon Time';
+                      changed = true;
+                    }
+                  }
+                  if (changed) setStorageSheet('USERS', parsed);
+                  localStorage.setItem(mockRtMigratedKey, '1');
+                }
               }
               return parsed;
             }
@@ -6062,6 +6076,10 @@
       if (filteredData.length <= 1) { 
         showToast('Data pada periode yang dipilih kosong.'); 
         return; 
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('⚠️ Library Excel (SheetJS) belum siap. Silakan muat ulang halaman.');
+        return;
       }
       const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(filteredData);
       XLSX.utils.book_append_sheet(wb, ws, sheetName);
